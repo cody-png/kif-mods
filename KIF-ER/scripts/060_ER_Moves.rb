@@ -379,12 +379,20 @@ if defined?(KIF::MoveLearning) && KIF::MoveLearning.respond_to?(:change_moves_li
   module KIF
     module MoveLearning
       class << self
-        # KIF's own list from the learnsets in use (no ER tutor moves: those
-        # are Tutor.net's, Cody 2026-10-25)
+        # Sync ER learnsets, then include the species' ER tutor moves in
+        # Change moves while ER Moves is On (also works when another mod
+        # replaces Tutor.net, e.g. Kanto Reloaded's TM Vault).
         alias kifer_mv_change_moves_list change_moves_list unless method_defined?(:kifer_mv_change_moves_list)
         def change_moves_list(pkmn)
           KIFER::Moves.sync
-          return kifer_mv_change_moves_list(pkmn)
+          list = kifer_mv_change_moves_list(pkmn)
+          if KIFER::Moves.applied? && pkmn && !pkmn.egg? && !pkmn.shadowPokemon?
+            known = pkmn.moves.map { |m| m.id }
+            KIFER::Moves.tutor_moves_for(pkmn).each do |id|
+              list << id if !known.include?(id) && !list.include?(id) && move_ok?(id)
+            end
+          end
+          return list
         end
       end
     end
