@@ -547,7 +547,8 @@ class PokeBattle_Battler
   alias kifer_sp2_pbEffectsOnMakingHit pbEffectsOnMakingHit unless method_defined?(:kifer_sp2_pbEffectsOnMakingHit)
   def pbEffectsOnMakingHit(move, user, target)
     kifer_sp2_pbEffectsOnMakingHit(move, user, target)
-    return if !KIFER::Specials2.spored?(user) || user.equal?(target) || target.fainted?
+    has_spores = KIFER::Specials2.spored?(user) || user.hasActiveAbility?(:PARASITICSPORES)
+    return if !has_spores || user.equal?(target) || target.fainted?
     return if !move.pbContactMove?(user)
     ds = target.damageState
     return if ds.calcDamage <= 0 || ds.substitute
