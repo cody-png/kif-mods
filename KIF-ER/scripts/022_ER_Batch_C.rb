@@ -176,13 +176,43 @@ class PokeBattle_Battler
   # Imposing Wings – counts as Levitate
   #-----------------------------------------------------------------------------
   #-----------------------------------------------------------------------------
-  # Grappler – its trapping moves hurt like Binding Band (1/6 max HP)
+  # Grappler – its trapping moves take 1/6 max HP a turn (marked below)
   #-----------------------------------------------------------------------------
-  alias kifer_c_hasActiveItem? hasActiveItem? unless method_defined?(:kifer_c_hasActiveItem?)
-  def hasActiveItem?(check_item, ignore_fainted = false)
-    return true if kifer_c_hasActiveItem?(check_item, ignore_fainted)
-    return false unless check_item == :BINDINGBAND
-    return KIFER::BatchH.has?(self, :GRAPPLER)
+  alias kifer_c_pbReduceHP pbReduceHP unless method_defined?(:kifer_c_pbReduceHP)
+  def pbReduceHP(amt, *args)
+    if @kifer_c_grappled
+      @kifer_c_grappled = false
+      amt = [@totalhp / 6, 1].max
+    end
+    return kifer_c_pbReduceHP(amt, *args)
+  end
+end
+
+# The end of round plays the trap's animation on the trapped Pokemon, then takes
+# the HP: for Grappler's trap that next HP loss is 1/6 (PIF's own is 1/16)
+class PokeBattle_Battle
+  KIFER_TRAP_ANIMS = ["Bind", "Clamp", "FireSpin", "MagmaStorm", "SandTomb", "Wrap",
+                      "Infestation"] unless const_defined?(:KIFER_TRAP_ANIMS)
+
+  alias kifer_c_pbEndOfRoundPhase pbEndOfRoundPhase unless method_defined?(:kifer_c_pbEndOfRoundPhase)
+  def pbEndOfRoundPhase
+    @kifer_c_round_end = true
+    begin
+      kifer_c_pbEndOfRoundPhase
+    ensure
+      @kifer_c_round_end = false
+      eachBattler { |b| b.instance_variable_set(:@kifer_c_grappled, false) }
+    end
+  end
+
+  alias kifer_c_pbCommonAnimation pbCommonAnimation unless method_defined?(:kifer_c_pbCommonAnimation)
+  def pbCommonAnimation(name, user = nil, targets = nil)
+    if @kifer_c_round_end && user && KIFER_TRAP_ANIMS.include?(name) &&
+       user.effects[PBEffects::Trapping] > 0 && user.takesIndirectDamage?
+      trapper = @battlers[user.effects[PBEffects::TrappingUser]]
+      user.instance_variable_set(:@kifer_c_grappled, true) if trapper && KIFER::BatchH.has?(trapper, :GRAPPLER)
+    end
+    kifer_c_pbCommonAnimation(name, user, targets)
   end
 end
 

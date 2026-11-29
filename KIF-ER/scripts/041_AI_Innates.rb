@@ -274,7 +274,7 @@ module KIFER
 
     def er_versions_immune?(move, user, target, type, mb)
       return true if type == :DARK && has?(target, :JUSTIFIED, mb)
-      return true if move.powderMove? && !mb && has?(target, :SHIELDDUST)
+      return true if move.powderMove? && !mb && (has?(target, :SHIELDDUST) || has?(target, :OVERCOAT))
       if !mb
         return true if move.function == "0BA" && target.effects[PBEffects::Taunt] <= 0 &&
                        KIFER::ERVersions::TAUNT_IMMUNE.any? { |id| has?(target, id) }

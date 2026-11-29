@@ -66,7 +66,7 @@ end
 module KIFER
   module Specials2
     # Multi-hit abilities Wonder Skin lets through
-    KEEP_MULTIHIT = [:PARENTALBOND, :MULTIHEADED]
+    KEEP_MULTIHIT = [:PARENTALBOND, :MULTIHEADED, :FAMILIABOND, :HYDRA]
 
     @h_rec    = nil     # [user, {key => factor}] while its damage handlers run
     @love     = false   # true while Prim and Proper / Pure Love infatuate

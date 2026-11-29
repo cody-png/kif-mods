@@ -119,8 +119,10 @@ end
 
 class PokeBattle_Move_KERD24 < PokeBattle_Move   # Steel Beam
   def pbSelfKO(user)
-    return if !user.takesIndirectDamage?
-    user.pbReduceHP((user.totalhp / 2.0).round, false)
+    return if !user.takesIndirectDamage? || user.hasActiveAbility?(KIFER::TerrainEnrage::NO_RECOIL)
+    cost = (user.totalhp / 2.0).round
+    cost = (cost / 2.0).round if KIFER::ERVersions.on? && user.hasActiveAbility?(:LIMBER)
+    user.pbReduceHP(cost, false)
     user.pbItemHPHealCheck
   end
 

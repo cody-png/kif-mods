@@ -217,8 +217,10 @@ module GameData
 
     alias kifer_description description unless method_defined?(:kifer_description)
     def description
-      return @real_description if @kifer_er
-      return kifer_description
+      return kifer_description unless @kifer_er
+      # Innates Off: Megas' own version of the ability runs, so show its text
+      za = !KIFER.enabled? && defined?(::Megas::ABILITIES) && ::Megas::ABILITIES[@id]
+      return za ? za[1] : @real_description
     end
   end
 end

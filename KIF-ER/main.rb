@@ -14,7 +14,7 @@ module KIFER
 end
 
 # One broken file (data or script) is logged and skipped; the rest still loads
-data = %w[er_data er_moves er_stats].map { |n| File.join(KIFER::ROOT, "data", "#{n}.rb") }
+data = %w[er_data er_moves er_text_fixes er_stats].map { |n| File.join(KIFER::ROOT, "data", "#{n}.rb") }
 (data + Dir[File.join(KIFER::ROOT, "scripts", "*.rb")].sort).each do |f|
   begin
     load f

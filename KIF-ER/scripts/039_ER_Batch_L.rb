@@ -384,7 +384,7 @@ if BattleHandlers::UserAbilityEndOfMove[:ELECTRICBURST]
   kifer_l_eburst = BattleHandlers::UserAbilityEndOfMove[:ELECTRICBURST]
   BattleHandlers::UserAbilityEndOfMove.add(:ELECTRICBURST,
     proc { |ability, user, targets, move, battle|
-      next if user.hasActiveAbility?(:STEELBARREL)
+      next if user.hasActiveAbility?(KIFER::TerrainEnrage::NO_RECOIL) || !user.takesIndirectDamage?
       kifer_l_eburst.call(ability, user, targets, move, battle)
     }
   )

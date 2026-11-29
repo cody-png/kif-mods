@@ -38,10 +38,10 @@ module DiffDupes
       :ILLUMINATE     => "Every light move on the field does 20% more damage.",
       :PUREPOWER      => "Raises the Pokémon's Attack. It can't be confused.",
       :WHITESMOKE     => "Stops stat drops. A foe that tries loses accuracy.",
-      :AIRLOCK        => "Eliminates weather effects and ends any Tailwind.",
+      :AIRLOCK        => "Eliminates weather effects. Ends Tailwind on entry.",
       :BATTLEARMOR    => "Stops crits and contact damage like Rough Skin.",
       :TANGLINGHAIR   => "Contact slows the attacker and traps it next turn.",
-      :MINUS          => "Ups Speed if another Pokémon has Plus or Minus.",
+      :MINUS          => "Ups Speed if an ally has Plus or Minus.",
       :QUEENLYMAJESTY => "Blocks foes' priority moves and lowers their Attack.",
       :IRONBARBS      => "Steel-type barbs hurt attackers that touch it."
     }

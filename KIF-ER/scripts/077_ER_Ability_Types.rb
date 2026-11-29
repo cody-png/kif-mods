@@ -16,7 +16,8 @@ module KIFER
     # abilities that add a type to their own Pokemon (composites too)
     TYPES = { :AQUATIC => :WATER, :WATERBORNE => :WATER, :GROUNDED => :GROUND,
               :HALFDRAKE => :DRAGON, :DRAGONFLY => :DRAGON, :METALLIC => :STEEL,
-              :METALLICJAWS => :STEEL, :PHANTOM => :GHOST, :WITCHBROOM => :PSYCHIC }
+              :METALLICJAWS => :STEEL, :PHANTOM => :GHOST, :WITCHBROOM => :PSYCHIC,
+              :OMINOUSSHROUD => :GHOST }
     ER_VERSION_TYPES = { :TURBOBLAZE => :FIRE, :TERAVOLT => :ELECTRIC }
 
     module_function

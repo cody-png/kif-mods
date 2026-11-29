@@ -430,7 +430,9 @@ class PokeBattle_Battle
   def pbGetReplacementPokemonIndex(idxBattler, random = false)
     if random
       b = @battlers[idxBattler]
-      if b && !b.fainted? && b.hasActiveAbility?(:GUARDDOG) && !(@moldBreaker && @lastMoveUser != idxBattler)
+      holds = b && !b.fainted? && (b.hasActiveAbility?(:GUARDDOG) ||
+              (KIFER::ERVersions.on? && b.hasActiveAbility?(:SUCTIONCUPS)))   # Red Card skips PIF's check
+      if holds && !(@moldBreaker && @lastMoveUser != idxBattler)
         return -1
       end
     end
@@ -698,9 +700,17 @@ BattleHandlers::AbilityOnSwitchIn.add(:SCREENCLEANER,
   proc { |ability, battler, battle|
     screens = [PBEffects::Reflect, PBEffects::LightScreen, PBEffects::AuroraVeil]
     sides = [battler.pbOwnSide, battler.pbOpposingSide]
-    next if !sides.any? { |s| screens.any? { |e| s.effects[e] > 0 } }
+    smoke = KIFER::ERVersions.smoke(battle)   # White Smoke's; the move's is kept per side
+    up = smoke.any? { |turns| turns > 0 } || sides.any? do |s|
+      screens.any? { |e| s.effects[e] > 0 } || s.instance_variable_get(:@kifer_mx_smoke).to_i > 0
+    end
+    next if !up
     battle.pbShowAbilitySplash(battler, false, true, KIFER.ability_name(ability))
-    sides.each { |s| screens.each { |e| s.effects[e] = 0 } }
+    sides.each do |s|
+      screens.each { |e| s.effects[e] = 0 }
+      s.instance_variable_set(:@kifer_mx_smoke, 0)
+    end
+    smoke.fill(0)
     battle.pbDisplay(_INTL("All screens on the field were cleansed!"))
     battle.pbHideAbilitySplash(battler)
   }

@@ -1,6 +1,6 @@
 # Megas
 
-Mega Evolution and Primal Reversion for KIF (Kuray's Infinite Fusion), fusions included. This page describes Megas 0.6.0.
+Mega Evolution and Primal Reversion for KIF (Kuray's Infinite Fusion), fusions included. This page describes Megas 0.6.3.
 
 ## What it adds
 
@@ -33,7 +33,7 @@ Options > Mods > Browse > KIF Mods (cody-png) > Megas. It starts working the nex
 ## How Mega Evolution works
 
 - **No Mega Ring needed.** The Pokémon only has to hold its own stone. The battle message reads "Charizard's Charizardite X is reacting!".
-- **Settings:** Options > KIF Settings > Mods > Megas settings. If Mods is greyed out, set Options > KIF Settings > Modules > Mod Settings to On. The settings apply to every save file.
+- **Settings:** Options > KIF Settings > Mods > Megas settings. The settings apply to every save file.
 - **Mega mode** (a change takes effect at once):
   - **Once per battle** (default): in the Fight menu press the Action key (Z, or Shift) to turn Mega Evolution on, then pick a move. One Mega Evolution per trainer per battle, wild battles included. In a double battle you still get one, and your partner has their own. Your Pokémon turn back after the battle, or when they faint.
   - **Permanent:** the first stone holder in your party is Mega all the time, in and out of battle. It keeps that slot until it faints, goes to the PC or loses its stone. Your other stone holders can't Mega Evolve.
@@ -50,7 +50,7 @@ Options > Mods > Browse > KIF Mods (cody-png) > Megas. It starts working the nex
 - No Mega Evolution while the Pokémon is held by Sky Drop, or while Magic Room is up (KIF: Elite Redux, Moves setting On).
 - Mega Evolving doesn't change a Pokémon's HP (except a self-fusion with KIF's Self-Fusion Stat Boost On; see Fusions).
 - Wild Pokémon never Mega Evolve. Fainted Pokémon are never Mega.
-- **Mega Rayquaza** needs no stone, only the move Dragon Ascent. With KIF: Elite Redux's Innates and Moves settings On (both default), Rayquaza learns it at level 56, so the level 70 Rayquaza at Sky Pillar already knows it. Without KIF: Elite Redux, Rayquaza can't learn Dragon Ascent.
+- **Mega Rayquaza** needs no stone, only the move Dragon Ascent. With KIF: Elite Redux's Moves setting On (the default), Rayquaza learns it at level 56, so the level 70 Rayquaza at Sky Pillar already knows it. Without KIF: Elite Redux, Rayquaza can't learn Dragon Ascent.
 
 ## Fusions
 

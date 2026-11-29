@@ -1,14 +1,14 @@
 # KIF: Elite Redux
 
-Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.30.
+Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.38.
 
 ## What it adds
 
 - **Innates:** every Pokémon has 3 extra abilities that are always on, next to its normal ability. Your Pokémon, trainers' Pokémon and wild Pokémon all have them.
 - **Choice abilities:** a Pokémon's ability is one of the 3 Elite Redux gives its species. A fusion chooses from 6 (head's 3 and body's 3).
 - **Abilities tab:** a new Summary tab to read every ability's full text and to change the ability and a fusion's innates for free, whenever you're not in a battle.
-- **259 new abilities:** every Elite Redux ability that a Pokémon in this game has and PIF doesn't, with Elite Redux's full descriptions.
-- **Ability versions:** Elite Redux's rules for 111 abilities PIF already has.
+- **263 new abilities:** every Elite Redux ability that a Pokémon in this game has and PIF doesn't, with Elite Redux's full descriptions.
+- **Ability versions:** Elite Redux's rules for 116 abilities PIF already has.
 - **New battle effects:** fog, frostbite, bleeding, fear, drench, Toxic Terrain, enrage, Inverse Room, Elite Redux infatuation and spores.
 - **Moves:** Elite Redux numbers and effects for 590 of PIF's moves, 279 Elite Redux moves PIF doesn't have, Elite Redux learnsets, Elite Redux tutor moves in Tutor.net, and a field tool with each HM.
 - **Pokémon data:** Elite Redux base stats and types. For example, Flygon is Ground/Bug.
@@ -29,8 +29,8 @@ Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to
   - On: innates, Elite Redux choice abilities, the Abilities tab and the fusion pickers.
   - Off: every Pokémon has its PIF ability and no innates. The Summary has no Abilities tab.
 - **Ability versions** (Elite Redux / PIF, default **Elite Redux**):
-  - Elite Redux: 111 of the abilities both games have work as in Elite Redux. The other shared abilities are the same in both games.
-  - PIF: those 111 work as in PIF.
+  - Elite Redux: 116 of the abilities both games have work as in Elite Redux. The other shared abilities are the same in both games.
+  - PIF: those 116 work as in PIF.
   - Their short descriptions follow the setting. The Abilities tab always shows Elite Redux's full text, so with PIF it describes the Elite Redux version of these abilities.
 - **New battle effects** (Off / On, default **On**):
   - On: fog, frostbite, bleeding, fear, drench, Toxic Terrain, enrage, Inverse Room, Elite Redux infatuation and spores.
@@ -108,7 +108,7 @@ Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to
 
 ## Ability versions
 
-- For abilities both games have, the Ability versions setting picks whose rules are used. With Elite Redux (default), 111 abilities change. The ability's short description follows the setting; the Abilities tab always shows Elite Redux's full text.
+- For abilities both games have, the Ability versions setting picks whose rules are used. With Elite Redux (default), 116 abilities change. The ability's short description follows the setting; the Abilities tab always shows Elite Redux's full text.
 - Some examples:
   - Drizzle, Drought, Sand Stream, Snow Warning: the weather lasts 8 turns, 12 with its rock (PIF: until another weather replaces it).
   - Swift Swim, Chlorophyll, Sand Rush, Slush Rush: Speed x1.5 in their weather (PIF: x2).
@@ -159,7 +159,7 @@ All of these need the New battle effects setting On.
   - Caused by Fearmonger (Rayquaza, Giratina: 10% on its contact moves), Grass Flute (Nuzleaf: every hit of its sound moves) and Spectralize (10% on a Ghost-type user's Ghost moves).
 - **Drench:**
   - For 3 turns the Pokémon moves last among moves of the same priority. Quick Claw, Custap Berry and Quick Draw don't work for it then.
-  - Caused by Hydrate when a Water-type Pokémon hits with a Water move (10%, for example Cloyster or Poliwag) and, with Moves On, by Hydro Pump (30%) and Water Gun (10%).
+  - Caused by Hydrate when a Water-type Pokémon hits with a Water move (10%, for example Cloyster or Poliwag) and, with Moves On, by Hydro Pump (30%), Water Gun (10%), Wave Crash (10%) and Rapid River (10%).
   - Amphibious and Shield Dust block it. It ends on switching out.
 - **Toxic Terrain:**
   - Lasts 8 turns, 12 with a Terrain Extender.
@@ -179,10 +179,10 @@ All of these need the New battle effects setting On.
   - 5 turns from the move Inverse Room (with Moves On). Using that move while Inverse Room is up ends it.
 - **Elite Redux infatuation:** every infatuation (Attract, Cute Charm, Destiny Knot...) no longer stops the Pokémon from moving. Its attacks on the Pokémon it is in love with use half its Attack or Sp. Atk instead. It ends on switching out.
 - **Spores:**
-  - A Pokémon with Parasitic Spores (Parasect) covers itself in spores when it comes in.
+  - A Pokémon with Parasitic Spores covers itself in spores when it comes in, unless it is Ghost type.
   - A Pokémon with spores loses 1/8 of its max HP at the end of each turn (not with Magic Guard) and passes them on to the targets of its contact moves.
   - Ghost types can't get them and take no damage from them. They end on switching out.
-  - Parasect's Phantom innate makes it Ghost type right after, so it takes no damage from its own spores. Because that type is there from the start, it never gets spores itself, but its contact moves still spread them.
+  - Parasect's Phantom innate makes it Ghost type from the start, so it never gets spores itself, but its contact moves still spread them.
 
 ## Moves
 
@@ -213,7 +213,7 @@ Everything here needs the Moves setting On.
   - Once bought, a move stays free in Tutor.net for good.
   - Moves you don't buy are not kept in the list after you close it, so it only shows the ones your current party can learn.
   - Example: in a new save, a Mudkip in the party adds 33 moves, among them Earthquake, Ice Beam, Flip Turn and Life Dew.
-- **Change moves** (party menu) shows KIF's own list: moves the Pokémon learned before and level-up moves up to its level, plus egg and event moves if KIF's settings allow them. Elite Redux tutor moves are not in Change moves. Tutor.net teaches them, and so does a TM or move tutor for that move.
+- **Change moves** (party menu) shows KIF's own list: moves the Pokémon learned before and level-up moves up to its level, plus egg and event moves if KIF's settings allow them. With Moves On it also lists the species' Elite Redux tutor moves.
 - **HMs give field tools:** Elite Redux's lists leave many HMs out, so getting the machine for one of these moves also gives you its tool:
   - Cut: Shears. Surf: Surfboard. Strength: Dolly. Waterfall: Jetpack. Dive: Scuba Gear. Rock Climb: Climbing Gear. Rock Smash: Pickaxe. Fly and Teleport: Teleporter. Flash: Lantern.
   - The message reads "You also got the Shears!". Nothing is given if you already have the tool.
@@ -234,8 +234,9 @@ Everything here needs the Moves setting On.
 - With Pokemon data On (default), every Pokémon uses Elite Redux's base stats and types. 328 species change stats and 48 change types. Fusions follow, since they are built from their head and body.
 - Examples:
   - Flygon: Ground/Bug (PIF: Ground/Dragon), Sp. Atk 100 (PIF: 80).
-  - Butterfree: Bug/Psychic (PIF: Bug/Flying), 475 base stat total (PIF: 395).
-  - Absol: Dark/Fairy (PIF: Dark), 500 base stat total (PIF: 465).
+  - Butterfree: 527 base stat total (PIF: 395).
+  - Sceptile: Grass/Dragon (PIF: Grass).
+  - Absol: 500 base stat total (PIF: 465).
 - Your party and boxes get their stats recalculated when the setting changes.
 
 ## Item changes
@@ -279,7 +280,7 @@ Copies of the same ability stack. This is on purpose.
 
 - Copies come from:
   - an innate that is the same as the Pokémon's ability;
-  - a fusion picking an innate both halves have, for example a self-fusion like Charizard x Charizard, which has Blaze, Draconize and Egoist twice among its 6;
+  - a fusion picking an innate both halves have, for example a self-fusion like Charizard x Charizard, which has Blaze, Draconize and Giant Wings twice among its 6;
   - a dual-ability fusion with the same ability from each half.
 - A self-fusion's random pick takes one innate twice 6 times in 10. You can also tick both copies yourself in the innate picker.
 - Effects with a number stack once per copy:

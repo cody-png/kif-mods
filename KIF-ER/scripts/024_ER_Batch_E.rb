@@ -251,11 +251,50 @@ BattleHandlers::DamageCalcUserAbility.add(:GIANTWINGS,
 
 BattleHandlers::DamageCalcUserAbility.add(:DREAMCATCHER,
   proc { |ability, user, target, move, mults, baseDmg, type|
+    next if user.instance_variable_get(:@kifer_e_pursuit)   # 1x on a foe it pursues
     asleep = false
     user.battle.eachBattler { |b| asleep = true if b.status == :SLEEP }   # not Comatose
     mults[:base_damage_multiplier] *= 2 if asleep
   }
 )
+
+# Dreamcatcher: its chosen attack hits a sleeping foe that is switching out
+# first, and that is its turn
+class PokeBattle_Battle
+  alias kifer_e_pbPursuit pbPursuit unless method_defined?(:kifer_e_pbPursuit)
+  def pbPursuit(idxSwitcher)
+    kifer_e_pbPursuit(idxSwitcher)
+    switcher = @battlers[idxSwitcher]
+    return if !switcher || @choices[idxSwitcher][0] != :SwitchOut
+    return if switcher.status != :SLEEP && !switcher.hasActiveAbility?(:COMATOSE)
+    pbPriority.each do |b|
+      break if @decision > 0 || switcher.fainted?
+      next if b.fainted? || !b.opposes?(idxSwitcher) || !b.hasActiveAbility?(:DREAMCATCHER)
+      choice = @choices[b.index]
+      next if choice[0] != :UseMove || !choice[2] || choice[2].statusMove?
+      next if b.movedThisRound? || b.effects[PBEffects::Pursuit] || b.effects[PBEffects::SkyDrop] >= 0
+      next if b.status == :SLEEP || b.status == :FROZEN
+      next if b.hasActiveAbility?(:TRUANT) && b.effects[PBEffects::Truant]
+      target = choice[2].pbTarget(b)
+      next if target.id == :RandomNearFoe || !pbMoveCanTarget?(b.index, idxSwitcher, target)
+      next if target.num_targets == 1 && choice[3] >= 0 && choice[3] != idxSwitcher
+      next if !pbCanChooseMove?(b.index, choice[1], false)
+      if !wildBattle? || !b.opposes?
+        owner = pbGetOwnerIndexFromBattlerIndex(b.index)
+        pbMegaEvolve(b.index) if @megaEvolution[b.idxOwnSide][owner] == b.index
+      end
+      choice[3] = idxSwitcher
+      @switching = true
+      b.instance_variable_set(:@kifer_e_pursuit, true)
+      begin
+        b.effects[PBEffects::Pursuit] = true if b.pbProcessTurn(choice, false)
+      ensure
+        b.instance_variable_set(:@kifer_e_pursuit, false)
+        @switching = false
+      end
+    end
+  end
+end
 
 BattleHandlers::DamageCalcUserAbility.add(:TRANSISTOR,
   proc { |ability, user, target, move, mults, baseDmg, type|

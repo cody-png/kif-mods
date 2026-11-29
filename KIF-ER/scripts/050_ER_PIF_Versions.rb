@@ -38,7 +38,8 @@
 #   Cursed Body        – disables for 2 more turns -> 4 more turns
 #   Weak Armor         – -1 Def, +1 Speed (PIF is generation 5) -> +2 Speed
 #   Lightning Rod, Storm Drain, Sap Sipper – absorb raises Sp. Atk / Atk ->
-#                      raises its higher attacking stat
+#                      raises its higher attacking stat (Sap Sipper also draws
+#                      Grass moves)
 #   Berserk            – +1 Sp. Atk -> +1 to its higher attacking stat, once
 #                      per battle
 #   Moody              – any stat incl. accuracy/evasion -> Atk, Def, Sp. Atk,
@@ -93,7 +94,7 @@
 #   Illusion           – also x1.3 damage while the illusion holds
 #   Water Compaction   – also takes x0.5 damage from Water moves
 #   Long Reach         – also physical moves x1.2
-#   Overcoat           – also takes x0.8 damage from special moves
+#   Overcoat           – also takes x0.8 damage from special moves; blocks powder moves
 #   Merciless          – also crits paralyzed, bleeding or Speed-lowered
 #                      targets, or ones holding an Iron Ball
 #   Frisk              – also for the foe; the foes' items stop working for 2
@@ -153,12 +154,16 @@
 #                      always flinch.
 #   Wonder Skin        – status moves aimed at it 50% accurate -> foes'
 #                      abilities can't boost their damage against it (Fort
-#                      Knox's code, 027/035; Parental Bond and Multi-Headed
-#                      still work)
+#                      Knox's code, 027/035; Parental Bond, Familia Bond and
+#                      Multi-Headed still work)
+#
+# What the description says and PIF doesn't do (while on): Infiltrator gets
+#   past a Substitute, Magician steals only after non-contact moves, Sweet Veil
+#   covers allies, Suction Cups holds against Red Card, Symbiosis fires.
 #
 # Same in both games (no change): Stench (its Toxic Terrain part is in 033),
 #   Speed Boost, Sturdy, Volt Absorb, Water Absorb, Compound Eyes, Insomnia,
-#   Flash Fire, Suction Cups, Intimidate, Shadow Tag, Rough Skin, Wonder Guard,
+#   Flash Fire, Intimidate, Shadow Tag, Rough Skin, Wonder Guard,
 #   Effect Spore, Natural Cure, Serene Grace, Trace, Huge Power, Magnet Pull,
 #   Soundproof, Sand Veil, Thick Fat, Early Bird, Arena Trap, Motor Drive,
 #   Steadfast, Snow Cloak, Unburden, Simple, Dry Skin, Poison Heal,
@@ -167,10 +172,10 @@
 #   Sticky Hold, Shed Skin, Guts, Marvel Scale, Liquid Ooze, Rock Head,
 #   Reckless (its enrage part is in 033), Multitype, Pickpocket, Sheer Force,
 #   Contrary, Unnerve, Defiant, Competitive, Multiscale, Harvest, Telepathy,
-#   Regenerator, Analytic, Imposter, Infiltrator, Mummy, Moxie, Magic Bounce,
-#   Iron Barbs, Aroma Veil, Flower Veil, Sweet Veil, Protean (ER: once per turn;
-#   a Pokemon moves once a turn anyway), Fur Coat, Magician, Bulletproof, Gale
-#   Wings, Grass Pelt, Symbiosis, Gooey, Tangling Hair, Parental Bond, Dark
+#   Regenerator, Analytic, Imposter, Mummy, Moxie, Magic Bounce,
+#   Iron Barbs, Aroma Veil, Flower Veil, Protean (ER: once per turn;
+#   a Pokemon moves once a turn anyway), Fur Coat, Bulletproof, Gale
+#   Wings, Grass Pelt, Gooey, Tangling Hair, Parental Bond, Dark
 #   Aura, Fairy Aura, Wimp Out, Emergency Exit, Water Bubble, Comatose,
 #   Queenly Majesty, Dazzling, Innards Out, Dancer, Fluffy, Soul-Heart,
 #   Receiver, Beast Boost, Shadow Shield, Stance Change.
@@ -208,7 +213,8 @@ module KIFER
       :COLORCHANGE, :WHITESMOKE, :BIGPECKS, :PICKUP, :TRUANT, :RIVALRY, :STALL,
       :LEAFGUARD, :SOLARPOWER, :SANDFORCE, :JUSTIFIED, :STAKEOUT, :LIQUIDVOICE,
       :STEELWORKER, :AERILATE, :PIXILATE, :REFRIGERATE, :GALVANIZE, :FOREWARN,
-      :TRIAGE, :AFTERMATH, :WONDERSKIN
+      :TRIAGE, :AFTERMATH, :WONDERSKIN, :INFILTRATOR, :MAGICIAN,
+      :SWEETVEIL, :SUCTIONCUPS, :SYMBIOSIS
     ].freeze
 
     PRIMAL      = [:HarshSun, :HeavyRain, :StrongWinds]
@@ -1384,12 +1390,13 @@ unless defined?(KIFER::ERVersions::DONE)
       return kifer_v_takesHailDamage?
     end
 
-    # Shield Dust: powder moves don't affect it
+    # Shield Dust and Overcoat: powder moves don't affect them
     alias kifer_v_affectedByPowder? affectedByPowder? unless method_defined?(:kifer_v_affectedByPowder?)
     def affectedByPowder?(showMsg = false)
-      if !fainted? && KIFER::ERVersions.on? && hasActiveAbility?(:SHIELDDUST) && !@battle.moldBreaker
+      if !fainted? && KIFER::ERVersions.on? && !@battle.moldBreaker &&
+         (id = [:SHIELDDUST, :OVERCOAT].find { |a| hasActiveAbility?(a) })
         if showMsg
-          KIFER::ERVersions.splash(self, :SHIELDDUST)
+          KIFER::ERVersions.splash(self, id)
           @battle.pbDisplay(_INTL("{1} is unaffected!", pbThis))
           KIFER::ERVersions.hide(self)
         end
@@ -1428,7 +1435,7 @@ unless defined?(KIFER::ERVersions::DONE)
       return ret
     end
 
-    # Color Change (before the hit), Shield Dust vs powder, Prankster vs Dark types
+    # Color Change (before the hit), Shield Dust / Overcoat vs powder, Prankster vs Dark types
     alias kifer_v_pbSuccessCheckAgainstTarget pbSuccessCheckAgainstTarget unless method_defined?(:kifer_v_pbSuccessCheckAgainstTarget)
     def pbSuccessCheckAgainstTarget(move, user, target)
       if KIFER::ERVersions.on?
@@ -1439,8 +1446,8 @@ unless defined?(KIFER::ERVersions::DONE)
         rescue StandardError => e
           KIFER.log("Color Change: #{e.class}: #{e.message}")
         end
-        # Shield Dust: powder moves (PIF checks powder inline, not with affectedByPowder?)
-        if move.powderMove? && target.hasActiveAbility?(:SHIELDDUST) && !target.affectedByPowder?(true)
+        # Shield Dust, Overcoat: powder moves (PIF checks powder inline, not with affectedByPowder?)
+        if move.powderMove? && target.hasActiveAbility?([:SHIELDDUST, :OVERCOAT]) && !target.affectedByPowder?(true)
           return false
         end
         if user.effects[PBEffects::Prankster] && move.statusMove? && target.opposes?(user) &&
@@ -1625,7 +1632,63 @@ unless defined?(KIFER::ERVersions::DONE)
     end
   end
 
+  # Magician: only after a non-contact move (contact is Pickpocket's side)
+  pif_magician = BattleHandlers::UserAbilityEndOfMove[:MAGICIAN]
+  KIFER::ERVersions.wrap(BattleHandlers::UserAbilityEndOfMove, :MAGICIAN) do |ability, user, targets, move, battle|
+    pif_magician.call(ability, user, targets, move, battle) if !move.pbContactMove?(user)
+  end
+
+  # Sweet Veil: PIF only keeps its holder awake, not the allies
+  KIFER::ERVersions.wrap(BattleHandlers::StatusImmunityAllyAbility, :SWEETVEIL) do |ability, battler, status|
+    next status == :SLEEP
+  end
+
+  class PokeBattle_Move
+    # Infiltrator (and Marine Apex) get past a Substitute; PIF only from gen 6
+    alias kifer_v_ignoresSubstitute? ignoresSubstitute? unless method_defined?(:kifer_v_ignoresSubstitute?)
+    def ignoresSubstitute?(user)
+      return true if user && (user.hasActiveAbility?(:MARINEAPEX) ||
+                              (KIFER::ERVersions.on? && user.hasActiveAbility?(:INFILTRATOR)))
+      return kifer_v_ignoresSubstitute?(user)
+    end
+  end
+
   class PokeBattle_Battler
+    # Sap Sipper draws Grass moves, as Lightning Rod does Electric ones
+    alias kifer_v_pbChangeTargets pbChangeTargets unless method_defined?(:kifer_v_pbChangeTargets)
+    def pbChangeTargets(move, user, targets)
+      targets = kifer_v_pbChangeTargets(move, user, targets)
+      return targets if !KIFER::ERVersions.on? || @battle.switching || move.cannotRedirect?
+      return targets if move.calcType != :GRASS || targets.length != 1
+      data = move.pbTarget(user)
+      return targets if !data.can_target_one_foe?
+      # Spotlight / Follow Me / Rage Powder come first
+      return targets if targets[0].effects[PBEffects::Spotlight] > 0 || targets[0].effects[PBEffects::FollowMe] > 0
+      return pbChangeTargetByAbility(:SAPSIPPER, :GRASS, move, user, targets,
+                                     @battle.pbPriority(true), !data.can_choose_distant_target?)
+    end
+
+    # Symbiosis: PIF's never fires (it wants the used item still held) and only
+    # looks at the player's side. An ally passes its item once this one is used.
+    alias kifer_v_pbConsumeItem pbConsumeItem unless method_defined?(:kifer_v_pbConsumeItem)
+    def pbConsumeItem(recoverable = true, symbiosis = true, belch = true)
+      held = self.item
+      kifer_v_pbConsumeItem(recoverable, symbiosis, belch)
+      return if !symbiosis || !held || self.item || fainted? || !KIFER::ERVersions.on?
+      giver = @battle.pbPriority(true).find do |b|
+        b.index != @index && !b.opposes?(@index) && b.hasActiveAbility?(:SYMBIOSIS) &&
+          b.item && !b.unlosableItem?(b.item) && !unlosableItem?(b.item)
+      end
+      return if !giver
+      KIFER::ERVersions.splash(giver, :SYMBIOSIS)
+      @battle.pbDisplay(_INTL("{1} shared its {2} with {3}!", giver.pbThis, giver.itemName, pbThis(true)))
+      self.item = giver.item
+      giver.item = nil
+      giver.effects[PBEffects::Unburden] = true
+      KIFER::ERVersions.hide(giver)
+      pbHeldItemTriggerCheck
+    end
+
     # Aftermath: the explosion comes after the attack that KO'd it
     alias kifer_v_pbUseMove pbUseMove unless method_defined?(:kifer_v_pbUseMove)
     def pbUseMove(choice, specialUsage = false)

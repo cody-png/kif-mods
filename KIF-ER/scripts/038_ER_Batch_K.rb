@@ -394,7 +394,7 @@ BattleHandlers::UserAbilityEndOfMove.add(:INFERNALRAGE,
   proc { |ability, user, targets, move, battle|
     next if user.fainted? || user.hp <= 1 || !move.damagingMove? || move.calcType != :FIRE
     dmg = KIFER::BatchK.dealt(user, targets)
-    next if dmg <= 0 || !user.takesIndirectDamage?
+    next if dmg <= 0 || !user.takesIndirectDamage? || user.hasActiveAbility?(KIFER::TerrainEnrage::NO_RECOIL)
     amt = [[(dmg * 0.05).round, 1].max, user.hp - 1].min
     battle.pbShowAbilitySplash(user, false, true, KIFER.ability_name(ability))
     user.pbReduceHP(amt, false)

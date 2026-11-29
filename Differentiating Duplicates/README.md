@@ -1,6 +1,6 @@
 # Differentiating Duplicates
 
-Small battle changes for KIF (Kuray's Infinite Fusion) that give moves and abilities which did exactly the same thing a difference of their own. This page describes Differentiating Duplicates 0.6.3.
+Small battle changes for KIF (Kuray's Infinite Fusion) that give moves and abilities which did exactly the same thing a difference of their own. This page describes Differentiating Duplicates 0.6.5.
 
 ## What it adds
 
