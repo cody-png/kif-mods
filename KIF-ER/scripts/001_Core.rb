@@ -20,8 +20,15 @@ module KIFER
       "Innates (3 extra abilities) and Elite Redux choice abilities.", CATEGORY)
     ::ModSettingsMenu.register_enum(SETTING_VERSION, "Ability versions", ["Elite Redux", "PIF"], 0,
       "Which version of an ability's effect is used when both games have it.", CATEGORY)
-    ::ModSettingsMenu.register_enum(SETTING_DMGLOG, "Damage log", ["Off", "On"], 0,
-      "For testing: writes each hit's damage with and without innates to KIF_log.txt.", CATEGORY)
+    forget_setting(SETTING_DMGLOG)
+  end
+
+  # A removed option: forget a saved value, so everyone gets the same behaviour
+  def self.forget_setting(key)
+    return unless defined?(::KIF::ModSettings) && ::KIF::ModSettings.respond_to?(:values)
+    ::KIF::ModSettings.write unless ::KIF::ModSettings.values.delete(key).nil?
+  rescue StandardError => e
+    log("#{key} not forgotten: #{e.class}: #{e.message}")
   end
 
   # New battle mechanics the abilities need (fog, frostbite, fear...). One

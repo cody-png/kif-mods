@@ -139,8 +139,8 @@ module KIFER
       return (user.hp <= user.totalhp / 3) ? 1.8 : 1.3
     end
 
-    def self.super_effective?(target)
-      return Effectiveness.super_effective?(target.damageState.typeMod)
+    def self.super_effective?(move, type, user, target)
+      return Effectiveness.super_effective?(move.pbCalcTypeMod(type, user, target))
     end
 
     # Battle Aura: crit stages from every one on the field
@@ -289,7 +289,7 @@ end
 BattleHandlers::DamageCalcUserAbility.add(:ARCANEFORCE,
   proc { |ability, user, target, move, mults, baseDmg, type|
     BattleHandlers::DamageCalcUserAbility[:MYSTICPOWER].call(ability, user, target, move, mults, baseDmg, type)
-    mults[:base_damage_multiplier] *= 1.1 if KIFER::BatchI.super_effective?(target)
+    mults[:base_damage_multiplier] *= 1.1 if KIFER::BatchI.super_effective?(move, type, user, target)
   }
 )
 
@@ -319,7 +319,7 @@ BattleHandlers::DamageCalcUserAbility.add(:CRYSTALLIZE,
 #-------------------------------------------------------------------------------
 BattleHandlers::DamageCalcTargetAbility.add(:FLAMESHIELD,
   proc { |ability, user, target, move, mults, baseDmg, type|
-    mults[:final_damage_multiplier] *= 0.65 if KIFER::BatchI.super_effective?(target)
+    mults[:final_damage_multiplier] *= 0.65 if KIFER::BatchI.super_effective?(move, type, user, target)
   }
 )
 

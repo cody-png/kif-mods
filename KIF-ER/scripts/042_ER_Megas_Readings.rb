@@ -54,6 +54,7 @@ class PokeBattle_Battler
       self.hp = [@totalhp / 4, 1].max
       if !fainted?   # PIF's "no reviving" option keeps it at 0
         @battle.pbShowAbilitySplash(self, false, true, KIFER.ability_name(:BACKUPPOWER))
+        @battle.scene.pbHPChanged(self, 0) if @battle.scene.respond_to?(:pbHPChanged)
         @battle.pbDisplay(_INTL("{1} was revived by its backup power!", pbThis))
         @battle.pbHideAbilitySplash(self)
         return

@@ -665,8 +665,10 @@ BattleHandlers::AbilityOnSwitchIn.add(:TOXICSURGE,
 )
 
 # Toxic Boost (PIF's ability) poisons itself in Toxic Terrain on entry
+kifer_te_prev_tb = BattleHandlers::AbilityOnSwitchIn[:TOXICBOOST]
 BattleHandlers::AbilityOnSwitchIn.add(:TOXICBOOST,
   proc { |ability, battler, battle|
+    kifer_te_prev_tb.call(ability, battler, battle) if kifer_te_prev_tb
     KIFER::TerrainEnrage.toxic_boost(battler)
   }
 )
@@ -727,9 +729,14 @@ BattleHandlers::UserAbilityOnHit.add(:DEVIATE,
 #-------------------------------------------------------------------------------
 # Reckless (PIF's ability): every move counts as a recoil move while enraged
 #-------------------------------------------------------------------------------
+kifer_te_prev_reck = BattleHandlers::DamageCalcUserAbility[:RECKLESS]
 BattleHandlers::DamageCalcUserAbility.add(:RECKLESS,
   proc { |ability, user, target, move, mults, baseDmg, type|
-    if move.recoilMove? || KIFER::TerrainEnrage.enraged?(user)
+    if !move.recoilMove? && KIFER::TerrainEnrage.enraged?(user)
+      mults[:base_damage_multiplier] *= 1.2
+    elsif kifer_te_prev_reck
+      kifer_te_prev_reck.call(ability, user, target, move, mults, baseDmg, type)
+    elsif move.recoilMove?
       mults[:base_damage_multiplier] *= 1.2
     end
   }

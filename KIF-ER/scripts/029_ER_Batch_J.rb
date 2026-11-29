@@ -181,13 +181,13 @@ BattleHandlers::EOREffectAbility.add(:CRAVING,
 #-------------------------------------------------------------------------------
 BattleHandlers::DamageCalcUserAbility.add(:CRUSHINGJAW,
   proc { |ability, user, target, move, mults, baseDmg, type|
-    mults[:base_damage_multiplier] *= 1.3 if move.bitingMove?
+    mults[:base_damage_multiplier] *= 1.3 if KIFER.bite_move?(move)
   }
 )
 
 BattleHandlers::UserAbilityOnHit.add(:CRUSHINGJAW,
   proc { |ability, user, target, move, battle|
-    next if !move.bitingMove? || target.fainted? || battle.pbRandom(100) >= 50
+    next if !KIFER.bite_move?(move) || target.fainted? || battle.pbRandom(100) >= 50
     target.pbLowerStatStageByAbility(:DEFENSE, 1, user, true, false, KIFER.ability_name(ability))
   }
 )
@@ -472,7 +472,7 @@ BattleHandlers::AccuracyCalcUserAbility.add(:GIFTEDMIND,
 #-------------------------------------------------------------------------------
 BattleHandlers::UserAbilityEndOfMove.add(:GLACIALRAGE,
   proc { |ability, user, targets, move, battle|
-    next if user.instance_variable_get(:@kifer_f_extra)
+    next if KIFER.in_extra_move?(user)
     next if move.calcType != :ICE || user.fainted? || user.lastMoveFailed
     next if user.instance_variable_get(:@kifer_f_follow) || !GameData::Move.exists?(:BLIZZARD)
     t = targets.find { |b| b.index != user.index && !b.fainted? && !b.damageState.unaffected }

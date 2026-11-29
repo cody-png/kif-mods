@@ -91,7 +91,14 @@ module KIFER
   def self.wonder_guard_hp?(pkmn)
     return false unless KIFER.enabled? && pkmn && !pkmn.egg?
     return true if pkmn.ability_id == :WONDERGUARD
-    return battle_innates(pkmn).include?(:WONDERGUARD)
+    # Only look: this runs inside calc_stats, also during Pokemon.new before the
+    # personal ID is final, so the innate pick rolled here is not kept
+    kept = [:@kifer_picked, :@kifer_picked_at].map { |v| [v, pkmn.instance_variable_get(v)] }
+    begin
+      return battle_innates(pkmn).include?(:WONDERGUARD)
+    ensure
+      kept.each { |v, x| pkmn.instance_variable_set(v, x) }
+    end
   end
 
   # Recalculate stats after a choice or innate change (e.g. Wonder Guard <-> 1 HP)

@@ -346,7 +346,10 @@ module KIFER
       end
       return if @switch_depth <= 0
       # DemICE also scores the Pokemon already in battle ("stay"): no entry costs
-      return if battle.battlers.any? { |b| b && !b.equal?(fake) && b.pokemon.equal?(fake.pokemon) }
+      if battle.battlers.any? { |b| b && !b.equal?(fake) && b.pokemon.equal?(fake.pokemon) }
+        @sim = nil
+        return
+      end
       has = proc { |id| fake.hasActiveAbility?(id) }
       s = { :battle => battle, :inverse => would_invert?(battle, has),
             :fog => would_fog?(battle, has), :toxic => would_toxic?(battle, has) }
@@ -758,7 +761,7 @@ module KIFER
           next if j.id != user.lastMoveUsed
         end
         d = ai.pbRoughDamage(j, user, target, skill, j.baseDamage)
-        d = 0 if ai.pbCheckMoveImmunity(1, j, target, user, 100)
+        d = 0 if ai.pbCheckMoveImmunity(1, j, user, target, 100)
         if d > priodam
           priodam = d
           priomove = j

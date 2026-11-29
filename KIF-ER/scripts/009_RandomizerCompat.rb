@@ -60,7 +60,7 @@ module KIFER
             pool = rk.ability_pool(my)
             ch = pool.sample(3)
             inn = (pool - ch).sample(3)
-            inn += pool.sample(3 - inn.length) if inn.length < 3
+            inn += (pool - inn).sample(3 - inn.length) if inn.length < 3
             rolled[key] = { :choices => ch, :innates => inn }
           end
           r = {}

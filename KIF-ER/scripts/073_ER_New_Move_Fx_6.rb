@@ -44,7 +44,9 @@ module KIFER
     def clear_side(battle, side, user)
       e = side.effects
       cleared = e[PBEffects::StealthRock] || e[PBEffects::Spikes] > 0 ||
-                e[PBEffects::ToxicSpikes] > 0 || e[PBEffects::StickyWeb]
+                e[PBEffects::ToxicSpikes] > 0 || e[PBEffects::StickyWeb] ||
+                (side.instance_variable_get(:@kifer_mx_thorns).to_i > 0) ||
+                (side.instance_variable_get(:@kifer_nm3_caltrops).to_i > 0)
       e[PBEffects::StealthRock] = false
       e[PBEffects::Spikes] = 0
       e[PBEffects::ToxicSpikes] = 0
@@ -65,7 +67,9 @@ end
 class PokeBattle_Move_KERD54 < PokeBattle_Move   # Super Hot Flame
   def pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
     super
-    multipliers[:final_damage_multiplier] *= 3 if type == :FIRE && @battle.pbWeather == :Rain   # /2 -> x1.5
+    if type == :FIRE && @battle.pbWeather == :Rain && !user.hasActiveAbility?(:CATASTROPHE)
+      multipliers[:final_damage_multiplier] *= target.hasActiveItem?(:UTILITYUMBRELLA) ? 1.5 : 3   # /2 -> x1.5
+    end
   end
 end
 
@@ -155,6 +159,15 @@ end
 class PokeBattle_Move_KERD62 < PokeBattle_Move   # Tidy Up
   def pbMoveFailed?(user, targets)
     return false if [:ATTACK, :SPEED].any? { |s| user.pbCanRaiseStatStage?(s, user, self) }
+    has_clearable = [user.pbOwnSide, user.pbOpposingSide].any? do |s|
+      e = s.effects
+      e[PBEffects::StealthRock] || e[PBEffects::Spikes] > 0 ||
+        e[PBEffects::ToxicSpikes] > 0 || e[PBEffects::StickyWeb] ||
+        s.instance_variable_get(:@kifer_mx_thorns).to_i > 0 ||
+        s.instance_variable_get(:@kifer_nm3_caltrops).to_i > 0
+    end
+    has_clearable ||= @battle.battlers.any? { |b| b && !b.fainted? && b.effects[PBEffects::Substitute] > 0 }
+    return false if has_clearable
     @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!", user.pbThis))
     return true
   end
@@ -181,7 +194,7 @@ class PokeBattle_Move_KERD63 < PokeBattle_Move   # Web Shot
     side = target.pbOwnSide
     return if side.effects[PBEffects::StickyWeb]
     side.effects[PBEffects::StickyWeb] = true
-    @battle.pbDisplay(_INTL("A sticky web spreads out on the ground around {1}!", user.pbOpposingTeam(true)))
+    @battle.pbDisplay(_INTL("A sticky web spreads out on the ground around {1}!", target.pbTeam(true)))
   end
 end
 

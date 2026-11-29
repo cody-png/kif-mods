@@ -482,7 +482,7 @@ class PokeBattle_Move_0D2
     return kifer_sp1_pbEffectAfterAllHits(user, target) if !user.hasActiveAbility?(:DISCIPLINE)
     kifer_sp1_pbEffectAfterAllHits(user, target)
     user.effects[PBEffects::Outrage] = 0   # not trapped in the rampage, no fatigue
-    if !user.kifer_sp1_disc && !user.instance_variable_get(:@kifer_f_extra) &&
+    if !user.kifer_sp1_disc && !KIFER.in_extra_move?(user) &&
        user.pbHasMove?(@id)
       user.kifer_sp1_disc = [@id, KIFER::Specials1::DISCIPLINE_TURNS]
     end

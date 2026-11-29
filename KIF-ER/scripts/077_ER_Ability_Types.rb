@@ -21,14 +21,21 @@ module KIFER
 
     module_function
 
+    # Always PokeRogue Redux style: there is no setting
     def register_setting
-      ::ModSettingsMenu.register_enum(SETTING, "Types from abilities", ["Elite Redux", "PokeRogue Redux"], 0,
-        "Elite Redux: abilities like Aquatic add their type on entry. PokeRogue Redux: the Pokemon always has those types.",
-        KIFER::CATEGORY)
+      KIFER.forget_setting(SETTING)
     end
 
     def prr?
-      return KIFER.setting(SETTING, 0) == 1
+      return KIFER.setting(SETTING, 1) != 0
+    end
+
+    def refresh_battler(battler)
+      return if !battler
+      abils = [battler.ability_id] + Array(battler.instance_variable_get(:@innate_ids))
+      types = extra_types(abils, [battler.type1, battler.type2])
+      battler.instance_variable_set(:@kifer_at_types, types)
+    rescue StandardError
     end
 
     def type_of(ability)

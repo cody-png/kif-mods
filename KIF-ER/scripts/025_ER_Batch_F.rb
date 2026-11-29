@@ -782,7 +782,7 @@ BattleHandlers::DamageCalcTargetAbility.add(:PUNKROCK,
 #-------------------------------------------------------------------------------
 BattleHandlers::UserAbilityEndOfMove.add(:VOLCANORAGE,
   proc { |ability, user, targets, move, battle|
-    next if user.instance_variable_get(:@kifer_f_extra)
+    next if KIFER.in_extra_move?(user)
     next if move.calcType != :FIRE || user.fainted? || user.lastMoveFailed
     next if user.instance_variable_get(:@kifer_f_follow)
     t = targets.find { |b| b.index != user.index && !b.fainted? && !b.damageState.unaffected }

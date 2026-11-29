@@ -443,16 +443,6 @@ module KIFER
     TAB_ICON_ITEM = "Graphics/Items/ABILITYCAPSULE"
 
     def self.draw_tab_icon(tile, on, ox, oy)
-      cap = load_source(TAB_ICON_ITEM)
-      if cap
-        begin
-          tile.stretch_blt(Rect.new(ox, oy, 24, 24), cap, Rect.new(0, 0, cap.width, cap.height),
-                           on ? 255 : 160)
-          return
-        ensure
-          cap.dispose
-        end
-      end
       draw_sparkle(tile, on, ox, oy)
     end
 

@@ -560,7 +560,7 @@ module KIFER
         end
         break if best_mod == 0
       end
-      return if target.pbHasType?(best)
+      return if target.pbHasType?(best) && !target.pbHasOtherType?(best)
       target.instance_variable_set(:@kifer_v_color_turn, target.battle.turnCount)
       battle = target.battle
       splash(target, :COLORCHANGE)
@@ -804,8 +804,9 @@ unless defined?(KIFER::ERVersions::DONE)
   end
 
   KIFER::ERVersions.wrap(BattleHandlers::CriticalCalcUserAbility, :HYPERCUTTER) do |ability, user, target, c|
-    m = user.battle.choices[user.index][2] rescue nil
-    contact = m ? m.pbContactMove?(user) : false
+    ch = user.battle.choices[user.index] rescue nil
+    m = (ch && ch[0] == :UseMove) ? ch[2] : nil
+    contact = (m && m.respond_to?(:pbContactMove?)) ? m.pbContactMove?(user) : false
     next contact ? c + 1 : c
   end
 
@@ -1084,6 +1085,7 @@ unless defined?(KIFER::ERVersions::DONE)
     KIFER::ERVersions.splash(battler, ability)
     battle.pbDisplay(_INTL("{1} is exerting its pressure!", battler.pbThis))
     battle.eachBattler do |b|
+      next if b.index != battler.index && !b.opposes?(battler)
       changed = false
       b.stages.each_key do |s|
         v = b.stages[s]
@@ -1159,11 +1161,9 @@ unless defined?(KIFER::ERVersions::DONE)
 
   # Forewarn: an 80 power Future Sight on the foe opposite
   KIFER::ERVersions.wrap(BattleHandlers::AbilityOnSwitchIn, :FOREWARN) do |ability, battler, battle|
-    target = nil
-    battle.eachOtherSideBattler(battler.index) do |b|
-      next if target || battle.positions[b.index].effects[PBEffects::FutureSightCounter] > 0
-      target = b
-    end
+    foes = [battler.pbDirectOpposing(true)]   # opposite first, then any other foe
+    battle.eachOtherSideBattler(battler.index) { |b| foes << b }
+    target = foes.find { |b| b && !b.fainted? && battle.positions[b.index].effects[PBEffects::FutureSightCounter] == 0 }
     next if !target
     eff = battle.positions[target.index].effects
     eff[PBEffects::FutureSightCounter]        = 3

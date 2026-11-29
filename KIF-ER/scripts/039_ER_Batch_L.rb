@@ -355,11 +355,12 @@ end
 #-------------------------------------------------------------------------------
 # Sleek Scales – adds 15% of its Speed to its defending stat (Psyshock too)
 #-------------------------------------------------------------------------------
-[PokeBattle_Move, PokeBattle_Move_122].each do |klass|
+[PokeBattle_Move, PokeBattle_Move_122].each_with_index do |klass, idx|
+  orig = :"kifer_l_pbGetDefenseStats_#{idx}"
   klass.class_eval do
-    alias_method :kifer_l_pbGetDefenseStats, :pbGetDefenseStats unless method_defined?(:kifer_l_pbGetDefenseStats)
+    alias_method orig, :pbGetDefenseStats unless method_defined?(orig, false)
     define_method(:pbGetDefenseStats) do |user, target|
-      stat, stage = kifer_l_pbGetDefenseStats(user, target)
+      stat, stage = send(orig, user, target)
       if !@battle.moldBreaker && KIFER.on_field?(@battle, :SLEEKSCALES) && target.hasActiveAbility?(:SLEEKSCALES)
         stat += (KIFER.speed_force_speed(target) * 0.15).floor
       end
@@ -597,6 +598,7 @@ BattleHandlers::UserAbilityEndOfMove.add(:SPINNINGTOP,
 BattleHandlers::EOREffectAbility.add(:SUMOWRESTLER,
   proc { |ability, battler, battle|
     next if battler.fainted? || battler.turnCount < 2 || battler.turnCount.odd?
+    next if [:SLEEP, :FROZEN].include?(battler.status)
     foe = KIFER::BatchC.switch_in_target(battler)
     next if !foe
     KIFER::BatchF.use_extra_move(battler, :CIRCLETHROW, foe.index, 20, ability)

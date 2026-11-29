@@ -146,9 +146,11 @@ class PokeBattle_Move_KERE03 < PokeBattle_Move   # Doodle
   def pbEffectAgainstTarget(user, target)
     KIFER::Fx.with_allies(user).each do |b|
       next if b.unstoppableAbility?
+      old_abil = b.ability
       b.ability = target.ability
       b.instance_variable_set(:@innate_ids, Array(target.innate_ids).dup)
       @battle.pbDisplay(_INTL("{1} copied {2}'s {3}!", b.pbThis, target.pbThis(true), target.abilityName))
+      b.pbOnAbilityChanged(old_abil)
     end
   end
 end
@@ -239,14 +241,15 @@ end
 
 class PokeBattle_Move_KERE14 < PokeBattle_Move   # Make It Rain
   def pbOnStartUse(user, targets)
-    @kifer_once = false   # the Sp. Atk drop and the message: once per use, not per target
+    @kifer_once = false   # coins, message and Sp. Atk drop: once per use, not per target
   end
 
   def pbEffectAfterAllHits(user, target)
     return if target.damageState.unaffected
-    @battle.field.effects[PBEffects::PayDay] += 5 * user.level if user.pbOwnedByPlayer?
-    return if user.fainted? || @kifer_once
+    return if @kifer_once
     @kifer_once = true
+    @battle.field.effects[PBEffects::PayDay] += 5 * user.level if user.pbOwnedByPlayer?
+    return if user.fainted?
     @battle.pbDisplay(_INTL("Coins were scattered everywhere!")) if user.pbOwnedByPlayer?
     user.pbLowerStatStage(:SPECIAL_ATTACK, 1, user) if user.pbCanLowerStatStage?(:SPECIAL_ATTACK, user, self)
   end
@@ -255,7 +258,9 @@ end
 class PokeBattle_Move_KERE15 < PokeBattle_Move   # Hydro Steam
   def pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
     super
-    multipliers[:final_damage_multiplier] *= 3 if type == :WATER && @battle.pbWeather == :Sun   # /2 -> x1.5
+    if type == :WATER && @battle.pbWeather == :Sun && !user.hasActiveAbility?(:CATASTROPHE)
+      multipliers[:final_damage_multiplier] *= target.hasActiveItem?(:UTILITYUMBRELLA) ? 1.5 : 3   # /2 -> x1.5
+    end
   end
 end
 

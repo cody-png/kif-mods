@@ -149,7 +149,7 @@ class PokeBattle_Move
       w = @battle.pbWeather
       if (type == :WATER && [:Sun, :HarshSun].include?(w)) ||
          (type == :FIRE && [:Rain, :HeavyRain].include?(w))
-        multipliers[:final_damage_multiplier] *= 3
+        multipliers[:final_damage_multiplier] *= target.hasActiveItem?(:UTILITYUMBRELLA) ? 1.5 : 3
       end
     end
   end

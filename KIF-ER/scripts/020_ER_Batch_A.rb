@@ -533,8 +533,8 @@ BattleHandlers::EOREffectAbility.add(:BADDREAMS,
     battle.eachOtherSideBattler(battler.index) do |b|
       next if !b.near?(battler) || !b.asleep?
       next if b.hasActiveAbility?(:SWEETDREAMS)
-      battle.pbShowAbilitySplash(battler)
       next if !b.takesIndirectDamage?(PokeBattle_SceneConstants::USE_ABILITY_SPLASH)
+      battle.pbShowAbilitySplash(battler)
       oldHP = b.hp
       b.pbReduceHP(b.totalhp / 8)
       if PokeBattle_SceneConstants::USE_ABILITY_SPLASH

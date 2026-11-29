@@ -13,7 +13,7 @@ Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KI
 - **Moves:** Elite Redux numbers and effects for 590 of PIF's moves, 279 Elite Redux moves PIF doesn't have, Elite Redux learnsets, Elite Redux tutor moves in Tutor.net, and a field tool with each HM.
 - **Pokémon data:** Elite Redux base stats and types. For example, Flygon is Ground/Bug.
 - **Item changes:** Elite Redux's changes to items PIF has (boost items, pinch berries, weather turns, potions, prices).
-- **Types from abilities:** abilities like Aquatic add a type.
+- **Types from abilities:** abilities like Aquatic give the Pokémon their type as well.
 - The trainers' battle AI understands innates, the new abilities and the new effects.
 - KIF's Battle Info screen lists every Pokémon's innates.
 
@@ -23,7 +23,7 @@ Options > Mods > Browse > KIF Mods (cody-png) > KIF: Elite Redux. It starts work
 
 ## Settings
 
-Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to every save file and can be changed at any time. Each one works on its own, except Damage log, which needs Innates On: for example, Moves and Pokemon data still work with Innates Off.
+Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to every save file and can be changed at any time. Each one works on its own: for example, Moves and Pokemon data still work with Innates Off.
 
 - **Innates** (Off / On, default **On**):
   - On: innates, Elite Redux choice abilities, the Abilities tab and the fusion pickers.
@@ -32,16 +32,12 @@ Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to
   - Elite Redux: 111 of the abilities both games have work as in Elite Redux. The other shared abilities are the same in both games.
   - PIF: those 111 work as in PIF.
   - Their short descriptions follow the setting. The Abilities tab always shows Elite Redux's full text, so with PIF it describes the Elite Redux version of these abilities.
-- **Damage log** (Off / On, default **Off**): for testing, and only with Innates On. See Damage log.
 - **New battle effects** (Off / On, default **On**):
   - On: fog, frostbite, bleeding, fear, drench, Toxic Terrain, enrage, Inverse Room, Elite Redux infatuation and spores.
   - Off: nothing causes them. The abilities and moves that would cause them do their other parts only. Infatuation works as in PIF, and freezing works as KIF's own Frostbite setting says (Options > KIF Settings > Battles > Frostbite).
 - **Moves** (Off / On, default **On**):
   - On: Elite Redux move numbers and effects, the Elite Redux moves PIF doesn't have, Elite Redux learnsets, Elite Redux tutor moves in Tutor.net, and field tools with HMs.
   - Off: every PIF move is PIF's again, with PIF's learnsets.
-- **Types from abilities** (Elite Redux / PokeRogue Redux, default **Elite Redux**):
-  - Elite Redux: abilities like Aquatic add their type when the Pokémon comes into battle.
-  - PokeRogue Redux: the Pokémon always has those types, also on the Summary.
 - **Pokemon data** (Off / On, default **On**):
   - On: Elite Redux base stats and types for every Pokémon, and so for their fusions.
   - Off: PIF's stats and types.
@@ -83,11 +79,11 @@ Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to
 - It shows the ability ("Ability 1 of 3") and the 3 innates ("Innate 1 of 3").
 - Press the Use key (C) on the tab to open the details:
   - The highlighted row's full Elite Redux description shows on the left.
-  - Up and Down move between rows. Left and Right turn the page of a long description.
+  - Up and Down move between rows.
+  - On an ability row you can change, Use turns the page of a long description. On other rows, Left and Right do.
   - The Back key (X) closes the details.
-- **Change the ability:** highlight the ability row in the details and press Use.
-  - A list shows every choice. "(now)" marks the current one. A fusion's list marks each choice "(head)" or "(body)".
-  - Pick one, or Cancel to keep it.
+- **Change the ability:** highlight the ability row in the details and press Left or Right to go through the choices.
+  - The row shows the name between < and >, and the change is made at once.
 - **Change a fusion's innates:** highlight any innate row and press Use. The innate picker opens:
   - On the right: the head's 3 innates and the body's 3, each with a tick box. On the left: the highlighted innate's full description.
   - Press Use to tick or untick. The counter at the top shows how many are ticked, for example 2/3.
@@ -186,7 +182,7 @@ All of these need the New battle effects setting On.
   - A Pokémon with Parasitic Spores (Parasect) covers itself in spores when it comes in.
   - A Pokémon with spores loses 1/8 of its max HP at the end of each turn (not with Magic Guard) and passes them on to the targets of its contact moves.
   - Ghost types can't get them and take no damage from them. They end on switching out.
-  - Parasect's Phantom innate makes it Ghost type right after, so it takes no damage from its own spores. With Types from abilities on PokeRogue Redux it is Ghost type from the start, so it gets no spores and can't pass them on.
+  - Parasect's Phantom innate makes it Ghost type right after, so it takes no damage from its own spores. Because that type is there from the start, it never gets spores itself, but its contact moves still spread them.
 
 ## Moves
 
@@ -228,8 +224,7 @@ Everything here needs the Moves setting On.
 ## Types from abilities
 
 - These abilities give their Pokémon a type: Aquatic and Waterborne (Water), Grounded (Ground), Half Drake and Dragonfly (Dragon), Metallic and Metallic Jaws (Steel), Phantom (Ghost), Witch Broom (Psychic). With Ability versions on Elite Redux, also Turboblaze (Fire) and Teravolt (Electric).
-- **Elite Redux** (default): the type is added when the Pokémon comes into battle. It has room for one added type: if two of its abilities add one, the last one replaces the first.
-- **PokeRogue Redux:** the Pokémon always has those types, as many as its ability and innates give (a third, fourth... type).
+- The Pokémon always has those types, as many as its ability and innates give (a third, fourth... type).
   - In battle from the start, and on the Summary's Type row.
   - Example: Flygon (Ground/Bug with Pokemon data On) has the Dragonfly innate, so it is Ground/Bug/Dragon.
 - Moves that set a Pokémon's types (Soak, Reflect Type...) replace these types too.
@@ -266,15 +261,6 @@ With Item changes On (default):
   - **As seen:** "???" until the innate's pop-up shows, then its name, marked "WORKED THIS BATTLE".
 - "WORKED THIS BATTLE" marks an innate that did something in this battle.
 - KIF's move effectiveness marks in the Fight menu count a foe's innates too (for example a Levitate or Volt Absorb innate): from the start with Foe Info All, after the innate's pop-up with As seen.
-
-## Damage log
-
-- For testing. With the Damage log setting On (and Innates On), every hit where the attacker, the target or an ally has innates writes one line to KIF_log.txt.
-- Each line shows the damage with no innates, with innates, the damage dealt, and each innate that changed it. For example:
-  - "Damage: The opposing Charmander's Ember on Bulbasaur - no innates 27, with innates 16, dealt 16 | Bulbasaur's Thick Fat: 27 -> 16"
-- Copies of one innate are named once, for example "Fluffy x2".
-- Moves with set damage (Dragon Rage, Seismic Toss...) get a "set damage" line, since innates can't change them.
-- The log never changes the battle.
 
 ## The battle AI
 

@@ -92,8 +92,10 @@ end
 class PokemonSummary_Scene
   INNATES_PURPLE       = Color.new(96, 64, 152)
   INNATES_PURPLE_SHADE = Color.new(200, 184, 232)
-  INNATES_GREY         = Color.new(144, 152, 160)
+  INNATES_GREY         = Color.new(120, 128, 136)
   INNATES_GREY_SHADE   = Color.new(208, 216, 224)
+  PANEL_TEXT           = Color.new(64, 64, 64)
+  PANEL_TEXT_SHADE     = Color.new(176, 176, 176)
 
   alias kifer_pbStartScene pbStartScene unless method_defined?(:kifer_pbStartScene)
   def pbStartScene(*args, &block)
@@ -154,6 +156,11 @@ class PokemonSummary_Scene
     return rows
   end
 
+  def kifer_can_cycle_ability?(kind)
+    return @is_player && !@inbattle && (kind == :ability || kind == :ability2) &&
+           KIFER.choice_list(@pokemon).length > 1
+  end
+
   def kifer_draw_rows(overlay, sel)
     rows = kifer_rows
     return kifer_draw_rows_compact(overlay, sel, rows) if rows.length > KIFER::SummaryUI::ROW_YS.length
@@ -166,9 +173,11 @@ class PokemonSummary_Scene
       label = _INTL("Ability") if kind == :ability && n == 0
       coded = KIFER.coded?(id)
       label += _INTL("  (soon)") unless coded
+      disp = KIFER.ability_name(id)
+      disp = "< #{disp} >" if sel == r && kifer_can_cycle_ability?(kind)
       labels << [label, 256, y - 2, 0, INNATES_PURPLE, INNATES_PURPLE_SHADE]
-      names << [KIFER.ability_name(id), 256, y + 22, 0,
-                coded ? @text_color_base : INNATES_GREY, coded ? @text_color_shadow : INNATES_GREY_SHADE]
+      names << [disp, 256, y + 22, 0,
+                coded ? PANEL_TEXT : INNATES_GREY, coded ? PANEL_TEXT_SHADE : INNATES_GREY_SHADE]
     end
     pbSetSmallFont(overlay)
     pbDrawTextPositions(overlay, labels)
@@ -213,9 +222,11 @@ class PokemonSummary_Scene
               else _INTL("Innate {1}", i + 1)
               end
       coded = KIFER.coded?(id)
+      disp = KIFER.ability_name(id)
+      disp = "< #{disp} >" if sel == r && kifer_can_cycle_ability?(kind)
       labels << [label, 250, y + 2, 0, INNATES_PURPLE, INNATES_PURPLE_SHADE]
-      names << [KIFER.ability_name(id), 346, y, 0,
-                coded ? @text_color_base : INNATES_GREY, coded ? @text_color_shadow : INNATES_GREY_SHADE]
+      names << [disp, 346, y, 0,
+                coded ? PANEL_TEXT : INNATES_GREY, coded ? PANEL_TEXT_SHADE : INNATES_GREY_SHADE]
     end
     pbSetSmallFont(overlay)
     pbDrawTextPositions(overlay, labels)
@@ -272,7 +283,7 @@ class PokemonSummary_Scene
     rows = kifer_draw_rows(overlay, sel)
     kind, id, _i, _n = rows[sel]
     pbSetSystemFont(overlay)
-    pbDrawTextPositions(overlay, [[KIFER.ability_name(id), 8, 68, 0, @text_color_base, @text_color_shadow]])
+    pbDrawTextPositions(overlay, [[KIFER.ability_name(id), 8, 68, 0, PANEL_TEXT, PANEL_TEXT_SHADE]])
     pbSetNarrowFont(overlay)
     lines = KIFER::SummaryUI.wrap(overlay, KIFER.ability_full_text(id), 224)
     per = KIFER::SummaryUI::LINES_PER_TEXT_PAGE
@@ -280,18 +291,53 @@ class PokemonSummary_Scene
     tpage = [[tpage, 0].max, pages - 1].min
     textpos = []
     lines[tpage * per, per].to_a.each_with_index do |l, i|
-      textpos << [l, 8, 108 + i * 26, 0, @text_color_base, @text_color_shadow]
+      textpos << [l, 8, 108 + i * 26, 0, PANEL_TEXT, PANEL_TEXT_SHADE]
     end
     pbDrawTextPositions(overlay, textpos)
     pbSetSmallFont(overlay)
     hints = []
-    hints << _INTL("Page {1}/{2}", tpage + 1, pages) if pages > 1
-    if @is_player && !@inbattle
-      hints << _INTL("C: change") if kind == :ability || kind == :ability2 || (kind == :innate && kifer_innates_pickable?)
+    if kifer_can_cycle_ability?(kind)
+      hints << _INTL("< >: change")
+      hints << _INTL("C: page {1}/{2}", tpage + 1, pages) if pages > 1
+    else
+      hints << _INTL("Page {1}/{2}", tpage + 1, pages) if pages > 1
+      if @is_player && !@inbattle && kind == :innate && kifer_innates_pickable?
+        hints << _INTL("C: change")
+      end
     end
     pbDrawTextPositions(overlay, [[hints.join("   "), 8, 350, 0, INNATES_GREY, INNATES_GREY_SHADE]]) unless hints.empty?
     pbSetSystemFont(overlay)
     return pages
+  end
+
+  # The picker's ticked pool slots: the stored places while they still hold the
+  # Pokemon's innates (KIFER.picked_at), else matched by name
+  def kifer_ticked_slots(pool, want)
+    mine = @pokemon.innates   # rolls a pick if none is stored yet
+    at = (KIFER.picked_at(@pokemon) || []).compact.uniq
+    return at if at.length == want && at.map { |i| pool[i] } == mine
+    slots = []
+    mine.each do |id|
+      i = (0...pool.length).find { |k| pool[k] == id && !slots.include?(k) }
+      slots << i if i
+    end
+    return slots
+  end
+
+  def kifer_cycle_choice(slot, delta)
+    list = KIFER.choice_list(@pokemon)
+    return false if list.length < 2
+    one = KIFER.choice_index(@pokemon)
+    two = KIFER.respond_to?(:choice2_index) ? KIFER.choice2_index(@pokemon) : nil
+    cur = (slot == 2) ? two : one
+    return false if cur.nil?
+    nxt = (cur + delta) % list.length
+    if slot == 2
+      KIFER.set_choice2(@pokemon, nxt)
+    else
+      KIFER.set_choice(@pokemon, nxt)
+    end
+    return true
   end
 
   #-----------------------------------------------------------------------------
@@ -312,7 +358,9 @@ class PokemonSummary_Scene
       Graphics.update
       Input.update
       pbUpdate
-      n = kifer_rows.length
+      rows_now = kifer_rows
+      n = rows_now.length
+      kind = rows_now[sel] ? rows_now[sel][0] : nil
       redraw = false
       if Input.trigger?(Input::BACK)
         pbPlayCloseMenuSE
@@ -321,20 +369,32 @@ class PokemonSummary_Scene
         sel = (sel - 1) % n; tpage = 0; pbPlayCursorSE; redraw = true
       elsif Input.trigger?(Input::DOWN)
         sel = (sel + 1) % n; tpage = 0; pbPlayCursorSE; redraw = true
-      elsif Input.trigger?(Input::LEFT) && tpage > 0
-        tpage -= 1; pbPlayCursorSE; redraw = true
-      elsif Input.trigger?(Input::RIGHT) && tpage < pages - 1
-        tpage += 1; pbPlayCursorSE; redraw = true
-      elsif Input.trigger?(Input::USE) && @is_player && !@inbattle
-        kind = kifer_rows[sel][0]
-        if kind == :ability || kind == :ability2
-          pbPlayDecisionSE
-          kifer_pick_choice(kind == :ability2 ? 2 : 1)
-        elsif kind == :innate && kifer_innates_pickable?
+      elsif Input.trigger?(Input::LEFT)
+        if kifer_can_cycle_ability?(kind)
+          if kifer_cycle_choice(kind == :ability2 ? 2 : 1, -1)
+            tpage = 0; pbPlayCursorSE; redraw = true
+          end
+        elsif tpage > 0
+          tpage -= 1; pbPlayCursorSE; redraw = true
+        end
+      elsif Input.trigger?(Input::RIGHT)
+        if kifer_can_cycle_ability?(kind)
+          if kifer_cycle_choice(kind == :ability2 ? 2 : 1, 1)
+            tpage = 0; pbPlayCursorSE; redraw = true
+          end
+        elsif tpage < pages - 1
+          tpage += 1; pbPlayCursorSE; redraw = true
+        end
+      elsif Input.trigger?(Input::USE)
+        if kifer_can_cycle_ability?(kind)
+          if pages > 1
+            tpage = (tpage + 1) % pages; pbPlayCursorSE; redraw = true
+          end
+        elsif @is_player && !@inbattle && kind == :innate && kifer_innates_pickable?
           pbPlayDecisionSE
           kifer_pick_innates
+          redraw = true
         end
-        redraw = true
       end
       pages = kifer_draw_detail(sel, tpage) if redraw
     end
@@ -380,11 +440,7 @@ class PokemonSummary_Scene
     head_n = KIFER.species_innates(head).length
     want = [3, pool.length].min
     # ticked slots (pool indexes); an innate both parents have is two slots
-    chosen = []
-    @pokemon.innates.each do |id|
-      i = (0...pool.length).find { |k| pool[k] == id && !chosen.include?(k) }
-      chosen << i if i
-    end
+    chosen = kifer_ticked_slots(pool, want)
     names = [GameData::Species.get(head).name, GameData::Species.get(body).name]
     sel = 0
     tpage = 0
@@ -464,19 +520,19 @@ class PokemonSummary_Scene
     pages = 1
     if sel < pool.length
       id = pool[sel]
-      pbDrawTextPositions(o, [[KIFER.ability_name(id), 8, 68, 0, @text_color_base, @text_color_shadow]])
+      pbDrawTextPositions(o, [[KIFER.ability_name(id), 8, 68, 0, PANEL_TEXT, PANEL_TEXT_SHADE]])
       pbSetNarrowFont(o)
       lines = KIFER::SummaryUI.wrap(o, KIFER.ability_full_text(id), 224)
       per = KIFER::SummaryUI::LINES_PER_TEXT_PAGE
       pages = [(lines.length + per - 1) / per, 1].max
       tpage = [[tpage, 0].max, pages - 1].min
       pbDrawTextPositions(o, lines[tpage * per, per].to_a.each_with_index.map { |l, i|
-        [l, 8, 108 + i * 26, 0, @text_color_base, @text_color_shadow] })
+        [l, 8, 108 + i * 26, 0, PANEL_TEXT, PANEL_TEXT_SHADE] })
     else
-      pbDrawTextPositions(o, [[_INTL("Your innates"), 8, 68, 0, @text_color_base, @text_color_shadow]])
+      pbDrawTextPositions(o, [[_INTL("Your innates"), 8, 68, 0, PANEL_TEXT, PANEL_TEXT_SHADE]])
       chosen.sort.each_with_index do |k, i|
         pbSetNarrowFont(o)
-        pbDrawTextPositions(o, [[KIFER.ability_name(pool[k]), 8, 108 + i * 52, 0, @text_color_base, @text_color_shadow]])
+        pbDrawTextPositions(o, [[KIFER.ability_name(pool[k]), 8, 108 + i * 52, 0, PANEL_TEXT, PANEL_TEXT_SHADE]])
         pbSetSmallFont(o)
         short = KIFER::SummaryUI.wrap(o, ((KIFER::ABILITY_TEXT[pool[k]] || {})[:short] || (GameData::Ability.try_get(pool[k]) ? GameData::Ability.get(pool[k]).description : "")).to_s, 224)
         line = short[0].to_s + (short.length > 1 ? "..." : "")
@@ -516,7 +572,7 @@ class PokemonSummary_Scene
         o.fill_rect(bx + 3, by + 3, 9, 9, green) if chosen.include?(k)
         coded = KIFER.coded?(pool[k])
         kifer_px(o, x0 + 34, y + 3, x1 - x0 - 42, 22, KIFER.ability_name(pool[k]),
-                 coded ? @text_color_base : INNATES_GREY, coded ? @text_color_shadow : INNATES_GREY_SHADE, :row)
+                 coded ? PANEL_TEXT : INNATES_GREY, coded ? PANEL_TEXT_SHADE : INNATES_GREY_SHADE, :row)
         y += 28
       end
       y += 2

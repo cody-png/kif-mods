@@ -419,9 +419,9 @@ BattleHandlers::AbilityOnSwitchIn.add(:INTREPIDSWORD,
 #-------------------------------------------------------------------------------
 BattleHandlers::AbilityOnSwitchIn.add(:JUMPSCARE,
   proc { |ability, battler, battle|
-    next if KIFER::BatchK.once?(battle, :jumpscare, battler)
     foe = KIFER::BatchF.random_near_foe(battler)
     next if !foe || foe.fainted?
+    next if KIFER::BatchK.once?(battle, :jumpscare, battler)
     battler.instance_variable_set(:@kifer_k_jump, true)
     begin
       KIFER::BatchF.use_extra_move(battler, :ASTONISH, foe.index, 40, ability)

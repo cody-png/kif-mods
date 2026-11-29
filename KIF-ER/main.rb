@@ -13,19 +13,19 @@ module KIFER
   VERSION = (File.read(File.join(ROOT, "mod.json"))[/"version"\s*:\s*"([^"]+)"/, 1] rescue nil) || "?"
 end
 
-load File.join(KIFER::ROOT, "data", "er_data.rb")
-load File.join(KIFER::ROOT, "data", "er_moves.rb")
-load File.join(KIFER::ROOT, "data", "er_stats.rb")
-# One broken file is logged and skipped; the rest of the mod still loads
-Dir[File.join(KIFER::ROOT, "scripts", "*.rb")].sort.each do |f|
+# One broken file (data or script) is logged and skipped; the rest still loads
+data = %w[er_data er_moves er_stats].map { |n| File.join(KIFER::ROOT, "data", "#{n}.rb") }
+(data + Dir[File.join(KIFER::ROOT, "scripts", "*.rb")].sort).each do |f|
   begin
     load f
   rescue ScriptError, StandardError => e
     KIFER::LOAD_ERRORS << "#{File.basename(f)}: #{e.class}: #{e.message.lines.first.to_s.strip}"
-    KIFER.log("#{File.basename(f)} not loaded: #{e.class}: #{e.message.lines.first.to_s.strip}") if KIFER.respond_to?(:log)
   end
 end
+KIFER::LOAD_ERRORS.each { |m| KIFER.log("not loaded: #{m}") } if KIFER.respond_to?(:log)
 # Healing moves don't heal a bleeding Pokemon (031): every healing move class,
 # including the ones later scripts define
 KIFER::Statuses.hook_heal_moves if defined?(KIFER::Statuses)
-KIFER.log("KIF: Elite Redux #{KIFER::VERSION} loaded (#{KIFER::SPECIES_DATA.length} species)")
+# Wrap all move classes (including 070-075) for per-target Mold Breaker
+KIFER::TerrainEnrage.wrap_all_moves if defined?(KIFER::TerrainEnrage) && KIFER::TerrainEnrage.respond_to?(:wrap_all_moves)
+KIFER.log("KIF: Elite Redux #{KIFER::VERSION} loaded (#{defined?(KIFER::SPECIES_DATA) ? KIFER::SPECIES_DATA.length : 0} species)") if KIFER.respond_to?(:log)

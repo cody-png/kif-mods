@@ -230,7 +230,7 @@ class PokeBattle_Move_KERD86 < PokeBattle_Move   # Ceaseless Edge
     side = target.pbOwnSide
     return if side.effects[PBEffects::Spikes] >= 3
     side.effects[PBEffects::Spikes] += 1
-    @battle.pbDisplay(_INTL("Spikes were scattered all around {1}'s feet!", user.pbOpposingTeam(true)))
+    @battle.pbDisplay(_INTL("Spikes were scattered all around {1}'s feet!", target.pbTeam(true)))
   end
 end
 
@@ -362,6 +362,9 @@ class PokeBattle_Battle
       b.pbAbilitiesOnDamageTaken(oldHP)
       b.pbFaint if b.fainted?
     end
+    pbGainExp
+    pbJudge
+    return if @decision > 0
     kifer_nm7_pbEndOfRoundPhase
   end
 end

@@ -172,17 +172,15 @@ module KIFER
   # Guard), then puts the old one back. The choice is made if it is missing.
   def self.with_priority(user, pri)
     battle = user.battle
-    ch = battle.choices[user.index]
-    if !ch.is_a?(Array)
-      ch = [:None, 0, nil, -1]
-      battle.choices[user.index] = ch
-    end
+    before = battle.choices[user.index]
+    ch = before.is_a?(Array) ? before : (battle.choices[user.index] = [:None, 0, nil, -1])
     old = ch[4]
     ch[4] = pri
     begin
       return yield
     ensure
       ch[4] = old
+      battle.choices[user.index] = before if !ch.equal?(before) && battle.choices[user.index].equal?(ch)
     end
   end
 

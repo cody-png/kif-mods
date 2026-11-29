@@ -191,12 +191,12 @@ class PokeBattle_Move
   alias kifer_b_pbCalcTypeModSingle pbCalcTypeModSingle unless method_defined?(:kifer_b_pbCalcTypeModSingle)
   def pbCalcTypeModSingle(moveType, defType, user, target)
     ret = kifer_b_pbCalcTypeModSingle(moveType, defType, user, target)
-    if moveType == :FIRE && defType == :ROCK && user.hasActiveAbility?(:MOLTENDOWN)
+    if user && moveType == :FIRE && defType == :ROCK && user.hasActiveAbility?(:MOLTENDOWN)
       ret = Effectiveness::SUPER_EFFECTIVE_ONE
-    elsif moveType == :ELECTRIC && defType == :GROUND && ret == Effectiveness::INEFFECTIVE &&
+    elsif user && moveType == :ELECTRIC && defType == :GROUND && ret == Effectiveness::INEFFECTIVE &&
           user.hasActiveAbility?(:GROUNDSHOCK)
       ret = Effectiveness::NOT_VERY_EFFECTIVE_ONE
-    elsif moveType == :DRAGON && defType == :FAIRY && ret == Effectiveness::INEFFECTIVE &&
+    elsif user && moveType == :DRAGON && defType == :FAIRY && ret == Effectiveness::INEFFECTIVE &&
           user.hasActiveAbility?(:OVERWHELM)
       ret = Effectiveness::NORMAL_EFFECTIVE_ONE
     end

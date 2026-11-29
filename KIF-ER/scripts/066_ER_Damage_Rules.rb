@@ -65,6 +65,7 @@ class PokeBattle_Battler
   def pbUseMove(choice, specialUsage = false)
     move = choice.is_a?(Array) ? choice[2] : nil
     t = choice.is_a?(Array) && choice[3].is_a?(Integer) && choice[3] >= 0 ? @battle.battlers[choice[3]] : nil
+    t ||= pbDirectOpposing(true) if respond_to?(:pbDirectOpposing)
     return KIFER::DamageRules.with(move, self, t) { kifer_dr_pbUseMove(choice, specialUsage) }
   end
 end
