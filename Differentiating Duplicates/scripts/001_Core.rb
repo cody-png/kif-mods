@@ -143,7 +143,7 @@ module DiffDupes
   #   DiffDupes.ability_hook(:DamageCalcTargetAbility, :SOLIDROCK) { |pif, cur, *args| ... }
   #   with no block: this mod's version is PIF's (cancels KIF-ER's version)
   #-----------------------------------------------------------------------------
-  HOOKS = []
+  HOOKS = [] unless const_defined?(:HOOKS, false)
 
   def self.ability_hook(hash_name, id, gate = id, &blk)
     hash = ::BattleHandlers.const_get(hash_name)

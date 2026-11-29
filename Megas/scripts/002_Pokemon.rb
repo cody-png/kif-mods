@@ -72,10 +72,15 @@ module Megas
 
   def self.sync_boxes
     st = $PokemonStorage
-    return if !st || !st.respond_to?(:boxes) || !st.boxes
-    st.boxes.each do |box|
-      next if !box || !box.respond_to?(:pokemon) || !box.pokemon
-      box.pokemon.each { |pk| pk.makeUnmega if pk.is_a?(Pokemon) && pk.instance_variable_get(:@megas_form) }
+    if st && st.respond_to?(:boxes) && st.boxes
+      st.boxes.each do |box|
+        next if !box || !box.respond_to?(:pokemon) || !box.pokemon
+        box.pokemon.each { |pk| pk.makeUnmega if pk.is_a?(Pokemon) && pk.instance_variable_get(:@megas_form) }
+      end
+    end
+    dc = defined?($PokemonGlobal) && $PokemonGlobal && $PokemonGlobal.respond_to?(:daycare) ? $PokemonGlobal.daycare : nil
+    if dc.is_a?(Array)
+      dc.each { |slot| pk = slot.is_a?(Array) ? slot[0] : nil; pk.makeUnmega if pk.is_a?(Pokemon) && pk.instance_variable_get(:@megas_form) }
     end
   end
 
@@ -270,12 +275,15 @@ module Megas
     end
   end
 
-  # Every Pokémon a save holds that is Mega right now (party and boxes)
-  # shortcut: Day Care Pokémon are left out; a Mega can't be left there in battle-only mode, upgrade if Permanent Megas are put in the Day Care
+  # Every Pokémon a save holds that is Mega right now (party, boxes, and Day Care)
   def self.saved_megas
     mons = $Trainer ? $Trainer.party.dup : []
     if $PokemonStorage && $PokemonStorage.respond_to?(:maxBoxes)
       $PokemonStorage.maxBoxes.times { |b| $PokemonStorage.maxPokemon(b).times { |i| mons << $PokemonStorage[b, i] } }
+    end
+    dc = defined?($PokemonGlobal) && $PokemonGlobal && $PokemonGlobal.respond_to?(:daycare) ? $PokemonGlobal.daycare : nil
+    if dc.is_a?(Array)
+      dc.each { |slot| mons << slot[0] if slot.is_a?(Array) && slot[0].is_a?(Pokemon) }
     end
     # one still in the saved layout (loaded, not looked at since) is saved as it is
     return mons.compact.select { |pk| pk.instance_variable_get(:@megas_form) && pk.instance_variable_defined?(:@megas_kifer_pick) &&

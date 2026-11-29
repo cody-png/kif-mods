@@ -163,9 +163,6 @@ class PokeBattle_Battler
   alias megas_airborne? airborne? unless method_defined?(:megas_airborne?)
   def airborne?
     return true if megas_airborne?
-    # runs for every grounded battler: only Mega Eelektross has Eelevate (its
-    # own ability, never an innate), so a cheap look first
-    return false if @ability_id != :EELEVATE
     return false if hasActiveItem?(:IRONBALL) || @effects[PBEffects::Ingrain] ||
                     @effects[PBEffects::SmackDown] || @battle.field.effects[PBEffects::Gravity] > 0
     return Megas.za_on?(:EELEVATE) && hasActiveAbility?(:EELEVATE) && !@battle.moldBreaker

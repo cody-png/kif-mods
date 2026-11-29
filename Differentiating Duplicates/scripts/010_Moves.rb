@@ -73,7 +73,9 @@ class PokeBattle_Battler
     dd_pbInitEffects(batonPass)
     # Spider Web: the trap stays after its user leaves
     webbed.each { |b| b.effects[PBEffects::MeanLook] = DiffDupes::Moves::WEB_HOLD }
+    keep_web = batonPass && @dd_web && @effects[PBEffects::MeanLook] >= 0
     dd_reset
+    @dd_web = true if keep_web
   end
 
   alias dd_pbSuccessCheckAgainstTarget pbSuccessCheckAgainstTarget unless method_defined?(:dd_pbSuccessCheckAgainstTarget)
@@ -267,7 +269,8 @@ class PokeBattle_Move_0D5
   def pbFailsAgainstTarget?(user, target)
     return dd_0d5_fails(user, target) unless DiffDupes::Moves.ally_mode?(self)
     if !target.canHeal?   # full HP, or Heal Block (as Heal Pulse)
-      @battle.pbDisplay(_INTL("{1}'s HP is full!", target.pbThis))
+      full = target.hp >= target.totalhp
+      @battle.pbDisplay(full ? _INTL("{1}'s HP is full!", target.pbThis) : _INTL("{1} is unaffected!", target.pbThis))
       return true
     end
     return false
@@ -284,7 +287,7 @@ class PokeBattle_Move_0D5
   def pbEffectGeneral(user)
     return if DiffDupes::Moves.ally_mode?(self)
     if @id == :SLACKOFF && DiffDupes.move_on?(:SLACKOFF)
-      dd_0d5_effect(user) if user.hp < user.totalhp
+      dd_0d5_effect(user) if user.canHeal?
       if user.effects[PBEffects::Yawn] > 0
         user.effects[PBEffects::Yawn] = 0
         @battle.pbDisplay(_INTL("{1} shook off its drowsiness!", user.pbThis))

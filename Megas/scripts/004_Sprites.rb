@@ -111,6 +111,7 @@ module GameData
     class << self
       alias megas_sprite_bitmap_from_pokemon sprite_bitmap_from_pokemon unless method_defined?(:megas_sprite_bitmap_from_pokemon)
       def sprite_bitmap_from_pokemon(pkmn, *args)
+        return megas_sprite_bitmap_from_pokemon(pkmn, *args) if args[1] && pkmn && args[1] != pkmn.species
         id = pkmn && !pkmn.egg? && Megas.current(pkmn)
         make_shiny = args[2] != false   # 4th argument (KIF): false = draw it not shiny
         if id.is_a?(Array)   # Mega fusion: the picked sprite + aura, else the player's file (if the setting is on), else the halves striped, else the fusion sprite + aura
@@ -118,7 +119,10 @@ module GameData
           return Megas.decorate!(picked) if picked   # nil (no bitmap at all): as with no pick
           own = Megas.fusion_sprite_path(pkmn)
           return Megas.file_bitmap(own, pkmn, make_shiny) if own
-          return Megas.striped_fusion(pkmn, id, make_shiny) || Megas.decorate!(megas_sprite_bitmap_from_pokemon(pkmn, *args))
+          st = Megas.striped_fusion(pkmn, id, make_shiny)
+          return st if st
+          fb = megas_sprite_bitmap_from_pokemon(pkmn, *args)
+          return fb ? Megas.decorate!(fb) : nil
         end
         path = id && Megas.sprite_path(id)
         return megas_sprite_bitmap_from_pokemon(pkmn, *args) if !path

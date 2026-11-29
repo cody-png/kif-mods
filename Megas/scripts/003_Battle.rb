@@ -98,12 +98,16 @@ class PokeBattle_Battle
     if pk && !Megas.available(pk, :mega) && Megas.available(pk, :primal)
       side  = b.idxOwnSide
       owner = pbGetOwnerIndexFromBattlerIndex(idxBattler)
+      old_abil = b.ability
       Megas.primal_now = true
       begin
         pbPrimalReversion(idxBattler)
       ensure
         Megas.primal_now = false
       end
+      b.pbOnAbilityChanged(old_abil) if b.ability != old_abil
+      pbCalculatePriority(false, [idxBattler]) if defined?(Settings::RECALCULATE_TURN_ORDER_AFTER_MEGA_EVOLUTION) && Settings::RECALCULATE_TURN_ORDER_AFTER_MEGA_EVOLUTION
+      b.pbEffectsOnSwitchIn   # its switch-in ability (Primordial Sea...), as after a Mega Evolution
       if @megaEvolution[side][owner] == idxBattler
         @megaEvolution[side][owner] = megas_mega_done?(side, owner) ? -2 : -1
       end
