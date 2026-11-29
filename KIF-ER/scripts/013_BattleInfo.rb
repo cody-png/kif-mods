@@ -54,6 +54,19 @@ if defined?(KIF::BattleInfo) && KIF::BattleInfo.respond_to?(:register_abilities)
     end
   end
 
+  if KIF::BattleInfo.respond_to?(:battler_effects)
+    class << KIF::BattleInfo
+      alias kifer_bi_battler_effects battler_effects unless method_defined?(:kifer_bi_battler_effects)
+      def battler_effects(battle, b)
+        out = kifer_bi_battler_effects(battle, b)
+        if b && defined?(KIFER::Specials2) && KIFER::Specials2.spored?(b)
+          out << _INTL("Parasitic Spores")
+        end
+        return out
+      end
+    end
+  end
+
   # Messages shown while an innate's handler runs mean it worked
   class PokeBattle_Battle
     [:pbDisplay, :pbDisplayPaused, :pbDisplayBrief, :pbShowAbilitySplash].each do |m|
