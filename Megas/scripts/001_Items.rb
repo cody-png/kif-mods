@@ -25,7 +25,7 @@ module Megas
       used[n] = true
       name = m[:stone_name]
       species = GameData::Species.get(m[:base]).real_name
-      desc = m[:primal] ? _INTL("Have {1} hold it, and it reverts to its Primal form in battle.", species) :
+      desc = m[:primal] ? _INTL("Have {1} hold it to revert to Primal in battle. It stays in Permanent modes.", species) :
                           _INTL("Have {1} hold it to let it Mega Evolve.", species)
       GameData::Item.register({ :id => m[:stone], :id_number => n, :name => name,
                                 :name_plural => name + "s", :pocket => 1, :price => SHOP_PRICE,

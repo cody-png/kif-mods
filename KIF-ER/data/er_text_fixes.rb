@@ -506,6 +506,7 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
       :full => "Quick Draw gives a 30% chance for the user to act first in its priority bracket when using an attacking move. Stacks multiplicatively with Quick Claw for a 44% chance to activate."
     },
     :REAPERSEMBARCE => {
+      :name => "Reaper's Embrace",
       :full => "Tough Claws: Contact moves are boosted by 30%.\n\nFoul Energy: Boosts Dark-type moves by 1.2x, or 1.5x when under 1/3 HP."
     },
     :RECKLESS => {
@@ -711,7 +712,7 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
   }
 
   # er-config calls Keen Edge "Sharpness" now; many move texts still use the old name
-  MOVES.each_value { |m| m[:desc] = m[:desc].gsub(/keen edge/i, "Sharpness") if m[:desc] }
+  [MOVES, ER_ONLY_MOVES].each { |h| h.each_value { |m| m[:desc] = m[:desc].gsub(/keen edge/i, "Sharpness") if m[:desc] } }
 
   TEXT_FIXES.each do |id, fields|
     fields.each do |key, value|

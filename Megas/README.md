@@ -1,6 +1,6 @@
 # Megas
 
-Mega Evolution and Primal Reversion for KIF (Kuray's Infinite Fusion), fusions included. This page describes Megas 0.6.3.
+Mega Evolution and Primal Reversion for KIF (Kuray's Infinite Fusion), fusions included. This page describes Megas 0.6.4.
 
 ## What it adds
 
