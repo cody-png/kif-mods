@@ -1,9 +1,9 @@
 {
   "id": "kif_er",
   "name": "KIF: Elite Redux",
-  "version": "0.6.35",
+  "version": "0.6.36",
   "author": "codydotpng",
-  "description": "Elite Redux conversion for KIF: innates, choice abilities, all Elite Redux abilities and battle mechanics, moves and learnsets.",
+  "description": "Elite Redux for KIF: innates, choice abilities, moves and learnsets.",
   "credits": ["Innate and ability data from Pokemon Elite Redux (Elite Redux team)."],
   "scripts": ["main.rb"],
   "dependencies": [],

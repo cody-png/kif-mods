@@ -22,6 +22,7 @@ class Pokemon
   def kifer_pick=(list)
     @kifer_picked = list.is_a?(Array) ? list.map { |a| a.to_sym }.first(3) : nil
     @kifer_picked_at = nil
+    KIFER.refresh_hp(self) if KIFER.respond_to?(:refresh_hp)
   end
 end
 
@@ -62,6 +63,9 @@ module KIFER
   def self.refresh_battler(battler)
     return if !battler || !battler.pokemon
     battler.instance_variable_set(:@innate_ids, battle_innates(battler.pokemon))
+    if defined?(KIFER::AbilityTypes) && KIFER::AbilityTypes.respond_to?(:refresh_battler)
+      KIFER::AbilityTypes.refresh_battler(battler)
+    end
   end
 
   def self.pokemon_innates(pkmn)

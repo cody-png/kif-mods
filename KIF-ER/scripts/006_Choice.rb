@@ -85,6 +85,22 @@ module KIFER
     pkmn.instance_variable_set(:@kifer_choice_id, idx.is_a?(Integer) ? choice_list(pkmn)[idx] : nil)
     pkmn.instance_variable_set(:@kifer_forced, nil)
     pkmn.instance_variable_set(:@kifer_choice_fused, pkmn.isFusion? ? true : false)
+    refresh_hp(pkmn)
+  end
+
+  def self.wonder_guard_hp?(pkmn)
+    return false unless KIFER.enabled? && pkmn && !pkmn.egg?
+    return true if pkmn.ability_id == :WONDERGUARD
+    return battle_innates(pkmn).include?(:WONDERGUARD)
+  end
+
+  # Recalculate stats after a choice or innate change (e.g. Wonder Guard <-> 1 HP)
+  # without reviving a fainted Pokémon or fainting a hurt one.
+  def self.refresh_hp(pkmn)
+    return unless pkmn && !pkmn.egg? && pkmn.respond_to?(:calc_stats)
+    ko = pkmn.hp <= 0
+    pkmn.calc_stats
+    pkmn.instance_variable_set(:@hp, ko ? 0 : 1) if ko ? pkmn.hp != 0 : pkmn.hp <= 0
   end
 
   # The picked choice (Symbol), coded or not
@@ -168,6 +184,16 @@ class Pokemon
       @ability = old
     end
   end
+
+  # PIF's adjustHPForWonderGuard only checks self.ability == :WONDERGUARD.
+  # With KIF-ER on, check ER's active choice ability and innates so a fusion
+  # with Wonder Guard as an innate stays at 1 HP on level-up, and one without
+  # Wonder Guard uses normal fused HP.
+  alias kifer_adjustHPForWonderGuard adjustHPForWonderGuard unless method_defined?(:kifer_adjustHPForWonderGuard)
+  def adjustHPForWonderGuard(stats)
+    return KIFER.wonder_guard_hp?(self) ? 1 : stats[:HP] if KIFER.enabled?
+    return kifer_adjustHPForWonderGuard(stats)
+  end
 end
 
 # Ability Capsule / Secret Capsule while Innates is on: pick another ER choice.
@@ -198,8 +224,8 @@ module KIFER
 end
 
 [:ABILITYCAPSULE, :SECRETCAPSULE].each do |item|
-  next unless GameData::Item.exists?(item)
   old = ItemHandlers::UseOnPokemon[item]
+  next unless old || (defined?(GameData::Item) && GameData::Item.exists?(item))
   ItemHandlers::UseOnPokemon.add(item, proc { |itm, pkmn, scene|
     if KIFER.enabled? && !pkmn.egg? && !KIFER.choice_list(pkmn).empty?
       next KIFER.use_capsule(pkmn, scene)
