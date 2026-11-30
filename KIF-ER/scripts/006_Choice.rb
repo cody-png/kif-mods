@@ -16,7 +16,7 @@
 #   Pokémon never keep it (2026-10-18): it is cleared for wild Pokémon
 #   and when one is caught, and the player picking a choice clears it.
 #   Ability Capsule / Secret Capsule (Innates on): switch between the ER
-#   choices, like the Summary does; never a plain PIF ability.
+#   choices on the ability screen (015); never a plain PIF ability.
 #   An evolution keeps the pick; becoming / stopping being a fusion goes back
 #   to the starting pick.
 #   A pick the mod hasn't coded yet falls back to PIF's ability.
@@ -210,22 +210,15 @@ module KIFER
     list = choice_list(pkmn)
     cur  = choice_index(pkmn)
     two  = respond_to?(:choice2_index) ? choice2_index(pkmn) : nil
-    head_n = pkmn.isFusion? ? choices_of(pkmn.get_head_species.id).length : 0
     opts = (0...list.length).select { |i| (i != cur || forced?(pkmn)) && i != two && coded?(list[i]) }
     if opts.empty?
       scene.pbDisplay(_INTL("It won't have any effect."))
       return false
     end
-    names = opts.map do |i|
-      n = ability_name(list[i])
-      pkmn.isFusion? ? n + (i < head_n ? _INTL(" (head)") : _INTL(" (body)")) : n
-    end
-    cmd = scene.pbShowCommands(_INTL("Change {1}'s Ability to which one?", pkmn.name), names + [_INTL("Cancel")])
-    return false if cmd.nil? || cmd < 0 || cmd >= opts.length
-    store_choice2(pkmn, two) if two && respond_to?(:store_choice2)   # Ability 2 stays put
-    set_choice(pkmn, opts[cmd])
+    # used up only if the ability changed
+    return false unless AbilityScreen.open(pkmn, :capsule) == :saved
     scene.pbHardRefresh if scene.respond_to?(:pbHardRefresh)
-    scene.pbDisplay(_INTL("{1}'s Ability changed to {2}!", pkmn.name, ability_name(list[opts[cmd]])))
+    scene.pbDisplay(_INTL("{1}'s Ability changed to {2}!", pkmn.name, ability_name(chosen_ability(pkmn))))
     return true
   end
 end

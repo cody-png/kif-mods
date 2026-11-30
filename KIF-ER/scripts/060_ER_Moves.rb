@@ -161,12 +161,16 @@ module KIFER
       @pif_moves[id] ||= FIELDS.map { |_k, iv| m.instance_variable_get(iv) }
       if on
         FIELDS.each { |k, iv| m.instance_variable_set(iv, e[k]) if e.key?(k) }   # data has no :function_code; only coded overrides set it
+        # ER's data lacks some of PIF's group letters (Crunch's biting): keep PIF's own
+        own = @pif_moves[id][FLAG_FIELD].to_s.delete("^ijkmno")
+        m.instance_variable_set(:@flags, (m.flags.to_s.chars | own.chars).sort.join)
       else
         FIELDS.each_with_index { |(_k, iv), i| m.instance_variable_set(iv, @pif_moves[id][i]) }
       end
     end
 
     PP_FIELD = FIELDS.keys.index(:pp)
+    FLAG_FIELD = FIELDS.keys.index(:flags)
 
     # A move's maximum PP without the mod (nil: same as now)
     def self.pif_total_pp(move)

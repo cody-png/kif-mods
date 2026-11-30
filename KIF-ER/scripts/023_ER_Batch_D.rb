@@ -67,7 +67,7 @@ module KIFER
     FIELD_MOVES = [
       :CUT, :FLY, :HEADBUTT, :SURF, :STRENGTH, :DIG, :WATERFALL, :FLASH,
       :HIDDENPOWER, :WHIRLPOOL, :SECRETPOWER, :DIVE, :ZENHEADBUTT, :ROCKCLIMB,
-      :STEELROLLER, :ICESPINNER, :TRIPLEDIVE
+      :STEELROLLER, :ICESPINNER, :TRIPLEDIVE, :ROCKSMASH
     ].freeze
 
     # ER 2.65's arrow moves and "bullet" (cannon) moves (Deadeye). Moves PIF

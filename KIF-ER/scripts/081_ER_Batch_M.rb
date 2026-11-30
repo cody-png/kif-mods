@@ -274,7 +274,7 @@ end
 #-------------------------------------------------------------------------------
 BattleHandlers::UserAbilityOnHit.add(:BEAUTIFULMUSIC,
   proc { |ability, user, target, move, battle|
-    KIFER::BatchM.serenade(ability, user, target) if move.soundMove?
+    KIFER::BatchM.serenade(ability, user, target) if KIFER.sound_move?(move)
   }
 )
 

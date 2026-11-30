@@ -52,13 +52,13 @@ module KIFER
     # Elite Redux's Mega Launcher moves (Artillery). Moves PIF lacks never match.
     ARTILLERY_MOVES = KIFER::BatchF::MEGA_LAUNCHER_MOVES
 
-    # Wind moves (Wind Rider). ER has no wind flag; this is the usual wind list.
-    WIND_MOVES = [
+    # Wind moves (Wind Rider): ER's air moves (022), plus the usual wind list
+    WIND_MOVES = ([
       :AEROBLAST, :AIRCUTTER, :BLEAKWINDSTORM, :BLIZZARD, :FAIRYWIND, :GUST,
       :HEATWAVE, :HURRICANE, :ICYWIND, :PETALBLIZZARD, :SANDSEARSTORM,
       :SANDSTORM, :SPRINGTIDESTORM, :TAILWIND, :TWISTER, :WHIRLWIND,
       :WILDBOLTSTORM
-    ].freeze
+    ] | KIFER::BatchC::AIR_MOVES).freeze
 
     # Artillery: an aimed move hits both foes instead
     ARTILLERY_TARGETS = { :NearOther => :AllNearFoes, :Other => :AllFoes }

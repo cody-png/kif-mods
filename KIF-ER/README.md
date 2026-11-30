@@ -1,12 +1,13 @@
 # KIF: Elite Redux
 
-Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.38.
+Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.41.
 
 ## What it adds
 
 - **Innates:** every Pokémon has 3 extra abilities that are always on, next to its normal ability. Your Pokémon, trainers' Pokémon and wild Pokémon all have them.
 - **Choice abilities:** a Pokémon's ability is one of the 3 Elite Redux gives its species. A fusion chooses from 6 (head's 3 and body's 3).
 - **Abilities tab:** a new Summary tab to read every ability's full text and to change the ability and a fusion's innates for free, whenever you're not in a battle.
+- **One ability screen:** the Summary, the Ability Capsules and fusing all open the same screen, which also shows what an ability does "With this set".
 - **263 new abilities:** every Elite Redux ability that a Pokémon in this game has and PIF doesn't, with Elite Redux's full descriptions.
 - **Ability versions:** Elite Redux's rules for 116 abilities PIF already has.
 - **New battle effects:** fog, frostbite, bleeding, fear, drench, Toxic Terrain, enrage, Inverse Room, Elite Redux infatuation and spores.
@@ -26,7 +27,7 @@ Options > Mods > Browse > KIF Mods (cody-png) > KIF: Elite Redux. It starts work
 Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to every save file and can be changed at any time. Each one works on its own: for example, Moves and Pokemon data still work with Innates Off.
 
 - **Innates** (Off / On, default **On**):
-  - On: innates, Elite Redux choice abilities, the Abilities tab and the fusion pickers.
+  - On: innates, Elite Redux choice abilities, the Abilities tab and the ability screen.
   - Off: every Pokémon has its PIF ability and no innates. The Summary has no Abilities tab.
 - **Ability versions** (Elite Redux / PIF, default **Elite Redux**):
   - Elite Redux: 116 of the abilities both games have work as in Elite Redux. The other shared abilities are the same in both games.
@@ -68,30 +69,29 @@ Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to
   - If you never picked a choice, the Pokémon keeps the choice's place (choice 1, 2 or 3), even when the evolution has another ability there. Example: Mudkip's choice 2 is Multiscale, Marshtomp's is Field Explorer.
   - An ability you picked yourself stays if the evolution can have it. If it can't, the Pokémon goes back to the choice that matches its PIF ability slot. Pick again on the Abilities tab.
 - Change it on the Abilities tab (see below), for free, whenever you're not in a battle.
-- **Ability Capsule and Secret Capsule:** pick one of the Pokémon's other Elite Redux choices from a list (a fusion: the other 5 of its 6, marked head or body; a dual-ability fusion: the 4 that are neither of its abilities). They never give a plain PIF ability.
+- **Ability Capsule and Secret Capsule:** they open the ability screen (below) with only the ability changeable; innates are locked. Pick one of the other Elite Redux choices, then Done (a fusion: the other 5 of its 6; a dual-ability fusion: only Ability 1, to one of the 4 that are neither of its abilities). The capsule is used up only if the ability changed. They never give a plain PIF ability.
 - Trainers' Pokémon whose team data sets an ability use that ability. Wild Pokémon and Pokémon you catch always have one of their Elite Redux choices.
-- If an event gave one of your Pokémon a set ability, its row on the Abilities tab says just "Ability". Picking a choice there replaces it.
+- If an event gave one of your Pokémon a set ability, its row on the Abilities tab says just "Ability", and the ability screen lists it first, marked "(set)". It stays unless you pick a choice instead.
 - With Innates Off, the capsules work as in KIF.
 
 ## The Abilities tab
 
 - With Innates On, the Summary gets a new tab, **Abilities**, between Skills and Moves (6 tabs in all).
 - It shows the ability ("Ability 1 of 3") and the 3 innates ("Innate 1 of 3").
-- Press the Use key (C) on the tab to open the details:
-  - The highlighted row's full Elite Redux description shows on the left.
-  - Up and Down move between rows.
-  - On an ability row you can change, Use turns the page of a long description. On other rows, Left and Right do.
-  - The Back key (X) closes the details.
-- **Change the ability:** highlight the ability row in the details and press Left or Right to go through the choices.
-  - The row shows the name between < and >, and the change is made at once.
-- **Change a fusion's innates:** highlight any innate row and press Use. The innate picker opens:
-  - On the right: the head's 3 innates and the body's 3, each with a tick box. On the left: the highlighted innate's full description.
-  - Press Use to tick or untick. The counter at the top shows how many are ticked, for example 2/3.
-  - Done saves only with exactly 3 ticked. It is green with 3, grey with fewer and red with more. Pressing it otherwise shows "Pick 3 innates."
-  - Back leaves the picker without changing anything.
-- A Pokémon that isn't a fusion always has its species' 3 innates, so its innate rows can be read but not changed.
-- Changes work only on your own Pokémon, and not during a battle.
+- Press the Use key (C) on the tab to open the **ability screen**. The cursor starts on the ability in use.
 - Eggs have no Abilities tab.
+
+## The ability screen
+
+- On the right: "ABILITY - pick 1" with a round mark for each choice, then the innates. A fusion's entries are grouped under each parent, marked "(head)" and "(body)". "more below" shows when the list goes on.
+- On the left: the highlighted ability's full Elite Redux description.
+- Left and Right turn through the description and then **With this set**.
+- **With this set** says what the highlighted ability does together with everything ticked right now, before you save: damage dealt and taken, critical hits, chances, priority, speed and so on. It compares a plain foe at full HP with no weather, item or status, and lists only what it could work out.
+- Use (C) picks an ability or ticks an innate. Nothing is saved until **Done**. Back (X) leaves without saving.
+- **A fusion's innates:** tick 3 of the 6. The heading counts them, for example (2/3). Done is green when the counts are right, grey with too few and red with too many; pressing it then says what is missing, for example "Pick 3 innates."
+- A Pokémon that isn't a fusion always has its species' 3 innates; they are listed as "always on".
+- In battle, and for someone else's Pokémon, the screen is for reading only.
+- With KIF's mouse on: point at a row and click it; click the left side for the next page; right click goes back.
 
 ## Fusions
 
@@ -101,8 +101,7 @@ Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to
   - Change your fusion's picks on the Abilities tab.
   - The picks stay through evolution and DNA Reversers while all 3 are still among the fusion's 6. If one isn't (for example an evolution changed that half's innates), 3 are picked at random again.
 - **Ability:** a fusion chooses its ability from 6, its head's 3 choices and its body's 3.
-  - With Innates On, PIF's fusion screen has no Ability row. Right after the fusion the game asks "Pick (name)'s ability." with all 6, marked "(head)" or "(body)".
-  - The list marks the current choice "(now)". Press Back to keep it.
+  - With Innates On, PIF's fusion screen has no Ability row. Right after the fusion the ability screen opens: pick the ability and the 3 innates, then Done. Back keeps the starting ones.
   - The choice is saved as the ability itself, so a DNA Reverser keeps it.
 - Triple fusions have no innates and no Elite Redux choices; they keep PIF's abilities.
 
@@ -282,21 +281,23 @@ Copies of the same ability stack. This is on purpose.
   - an innate that is the same as the Pokémon's ability;
   - a fusion picking an innate both halves have, for example a self-fusion like Charizard x Charizard, which has Blaze, Draconize and Giant Wings twice among its 6;
   - a dual-ability fusion with the same ability from each half.
-- A self-fusion's random pick takes one innate twice 6 times in 10. You can also tick both copies yourself in the innate picker.
-- Effects with a number stack once per copy:
+- A self-fusion's random pick takes one innate twice 6 times in 10. You can also tick both copies yourself on the ability screen.
+- Most effects with a number stack once per copy:
   - Two Thick Fats take 1/4 damage from Fire and Ice moves, three take 1/8.
   - Two Blazes give x1.44 (1.2 x 1.2) at any HP, with Ability versions on Elite Redux.
   - Two Intimidates lower the foe's Attack by 2, with two pop-ups.
   - Two Speed Boosts raise Speed by 2 each turn.
-- Yes-or-no effects count once: Adaptability, Levitate's immunity, Clear Body, Poison Heal.
+- Yes-or-no effects count once, even when a number is involved: Adaptability, Levitate's immunity, Clear Body, Poison Heal, and Precise Fist's x5 effect chance (its crit stage still adds once per copy).
+- A second copy also adds nothing for weather, terrain and screen setters. Multi-hit abilities never combine, and Pyro Shells adds one follow-up per move.
 
 ## Dual-ability fusions
 
 - With a mod or item that gives fusions a second ability (Kanto Reloaded's Double Abilities, Ghost's Master, Unstable, Ultra or Chaos Splicers, or PIF's own double abilities), a fusion gets:
   - 2 choice abilities, both chosen from its 6 (head's 3 and body's 3);
   - all 6 innates, with no picking.
-- Right after the fusion the game asks for Ability 1, then Ability 2. Ability 2 starts as the other half's first choice.
-- The Abilities tab shows Ability 1, Ability 2, a line, then Innate 1 to 6. Change either ability there; picking the other slot's ability swaps the two.
+- On the ability screen the heading says "pick 2" and the marks are numbered 1 and 2. Use takes a mark off; Use on another choice gives it the free number. Done needs both. A set ability is always number 1: picking it while 2 is free moves the other ability to 2.
+- Ability 2 starts as the other half's first choice.
+- The Abilities tab shows Ability 1, Ability 2, a line, then Innate 1 to 6.
 - The two abilities are never the same slot, but can be the same ability from each half (they stack).
 - In battle the second ability works next to the innates, and other mods that show a second ability show this one.
 

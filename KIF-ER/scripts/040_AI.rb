@@ -626,7 +626,7 @@ module KIFER
       v = 0
       if defined?(KIFER::Fear) && KIFER::Fear.can_fear?(target)
         ch = 0
-        ch = 100 if user.hasActiveAbility?(:GRASSFLUTE) && move.soundMove?
+        ch = 100 if user.hasActiveAbility?(:GRASSFLUTE) && KIFER.sound_move?(move)
         ch = [ch, 10].max if user.hasActiveAbility?(:FEARMONGER) && contact
         ch = [ch, 10].max if user.hasActiveAbility?(:SPECTRALIZE) && type == :GHOST && user.pbHasType?(:GHOST)
         if ch > 0

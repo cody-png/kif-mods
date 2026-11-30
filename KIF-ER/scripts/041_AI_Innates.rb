@@ -373,7 +373,7 @@ module KIFER
       return 1.0 if has?(user, :PARENTALBOND)
       fort = defined?(KIFER::BatchH) && KIFER::BatchH.fort_knox?(user, target)
       return 1.25 if has?(user, :HYPERAGGRESSIVE) && !fort
-      return 1.4 if move.punchingMove? && has?(user, :RAGINGBOXER)
+      return 1.4 if KIFER.punch_move?(move) && has?(user, :RAGINGBOXER)
       if has?(user, :MULTIHEADED) && defined?(KIFER::BatchE)
         heads = KIFER::BatchE.heads(user)
         return 1.25 if heads == 2    # 100% + 25%

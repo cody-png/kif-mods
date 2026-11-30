@@ -67,7 +67,7 @@ KIFER.er_code(:FLOCK, :SHORTCIRCUIT, :GRIPPINCER, :HYPNOTIST, :AIRBLOWER, :POWER
 module KIFER
   module BatchA
     # Elite Redux's bone moves (Bone Zone)
-    BONE_MOVES = [:BONECLUB, :BONEMERANG, :BONERUSH, :SHADOWBONE].freeze
+    BONE_MOVES = [:BONECLUB, :BONEMERANG, :BONERUSH, :SHADOWBONE, :BLAZINGBONE].freeze
 
     # Flock / Short Circuit / Fighter and the like: x1.2, or x1.5 at 1/3 HP or less
     def self.pinch_boost(user)

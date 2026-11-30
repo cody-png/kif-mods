@@ -11,9 +11,9 @@
 #
 #   Fusion ability picker (2026-10-13): with Innates on, PIF's ability
 #   row (only the two parents' current abilities) is taken off its fusion
-#   screen, and once the fusion is done the player picks from all of the
-#   fusion's choices (head's 3 + body's 3); dual fusions pick Ability 1 and 2.
-#   Cancel keeps the start pick. If the row couldn't be taken off, the
+#   screen, and once the fusion is done the ability screen (015) opens: pick
+#   from all of the fusion's choices (head's 3 + body's 3; dual fusions pick
+#   2) and the 3 innates. Cancel keeps the start pick. If the row couldn't be taken off, the
 #   ability picked on PIF's screen is kept instead (above).
 #===============================================================================
 module KIFER
@@ -60,30 +60,10 @@ module KIFER
     attr_accessor :fusion_row_hidden
   end
 
-  def self.fusion_choice_label(fused, list, i, head_n)
-    s = ability_name(list[i]) + (i < head_n ? _INTL(" (head)") : _INTL(" (body)"))
-    s += _INTL(" (not in yet)") unless coded?(list[i])
-    return s
-  end
-
-  # The player picks the fusion's ability (and Ability 2 for dual fusions)
+  # The player picks the fusion's ability and innates
   def self.fusion_ability_picker(fused)
-    list = choice_list(fused)
-    return if list.empty?
-    head_n = choices_of(fused.get_head_species.id).length
-    slots = dual?(fused) ? [1, 2] : [1]
-    slots.each do |slot|
-      cur = (slot == 1) ? choice_index(fused) : choice2_index(fused)
-      cmds = (0...list.length).map do |i|
-        s = fusion_choice_label(fused, list, i, head_n)
-        s += _INTL(" (now)") if i == cur
-        s
-      end
-      msg = (slots.length > 1) ? _INTL("Pick {1}'s Ability {2}.", fused.name, slot) : _INTL("Pick {1}'s ability.", fused.name)
-      c = pbMessage(msg, cmds, -1, nil, cur || 0)
-      next if c.nil? || c < 0 || c == cur
-      (slot == 1) ? set_choice(fused, c) : set_choice2(fused, c)
-    end
+    return if choice_list(fused).empty?
+    AbilityScreen.open(fused)
     log("fusion pick: #{fused.name} -> #{chosen_ability(fused).inspect}" +
         (dual?(fused) ? " + #{chosen_ability2(fused).inspect}" : ""))
   rescue StandardError => e

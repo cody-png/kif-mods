@@ -669,15 +669,15 @@ unless defined?(KIFER::ERVersions::DONE)
   end
 
   KIFER::ERVersions.wrap(BattleHandlers::DamageCalcUserAbility, :IRONFIST) do |ability, user, target, move, mults, baseDmg, type|
-    mults[:base_damage_multiplier] *= 1.3 if move.punchingMove?
+    mults[:base_damage_multiplier] *= 1.3 if KIFER.punch_move?(move)
   end
 
   KIFER::ERVersions.wrap(BattleHandlers::DamageCalcUserAbility, :STRONGJAW) do |ability, user, target, move, mults, baseDmg, type|
-    mults[:base_damage_multiplier] *= 1.3 if move.bitingMove?
+    mults[:base_damage_multiplier] *= 1.3 if KIFER.bite_move?(move)
   end
 
   KIFER::ERVersions.wrap(BattleHandlers::DamageCalcUserAbility, :MEGALAUNCHER) do |ability, user, target, move, mults, baseDmg, type|
-    mults[:base_damage_multiplier] *= 1.3 if move.pulseMove?
+    mults[:base_damage_multiplier] *= 1.3 if KIFER.launcher_move?(move)
   end
 
   KIFER::ERVersions.wrap(BattleHandlers::DamageCalcUserAbility, [:TOUGHCLAWS, :BIGPECKS]) do |ability, user, target, move, mults, baseDmg, type|
@@ -721,7 +721,7 @@ unless defined?(KIFER::ERVersions::DONE)
   end
 
   KIFER::ERVersions.wrap(BattleHandlers::DamageCalcUserAbility, :LIQUIDVOICE) do |ability, user, target, move, mults, baseDmg, type|
-    mults[:base_damage_multiplier] *= 1.2 if move.soundMove?
+    mults[:base_damage_multiplier] *= 1.2 if KIFER.sound_move?(move)
   end
 
   KIFER::ERVersions.wrap(BattleHandlers::DamageCalcUserAbility, :ILLUSION) do |ability, user, target, move, mults, baseDmg, type|
@@ -791,7 +791,7 @@ unless defined?(KIFER::ERVersions::DONE)
   # Move types
   #=============================================================================
   KIFER::ERVersions.wrap(BattleHandlers::MoveBaseTypeModifierAbility, :LIQUIDVOICE) do |ability, user, move, type|
-    next :WATER if type == :NORMAL && move.soundMove? && GameData::Type.exists?(:WATER)
+    next :WATER if type == :NORMAL && KIFER.sound_move?(move) && GameData::Type.exists?(:WATER)
   end
 
   KIFER::ERVersions.wrap(BattleHandlers::MoveBaseTypeModifierAbility, :STEELWORKER) do |ability, user, move, type|

@@ -245,7 +245,7 @@ BattleHandlers::UserAbilityOnHit.add(:FEARMONGER,
 #-------------------------------------------------------------------------------
 BattleHandlers::UserAbilityOnHit.add(:GRASSFLUTE,
   proc { |ability, user, target, move, battle|
-    next if !move.soundMove?
+    next if !KIFER.sound_move?(move)
     KIFER::Fear.on_hit(user, target, ability, 100)
   }
 )
