@@ -216,35 +216,29 @@ module KIFER
     PANEL     = [224, 232, 232]
     RULE      = [176, 184, 192]
     MOVE_ROWS = [126, 190, 254, 318]                      # move-slot icon boxes to clear
-    # ABILITIES tab icon (4-point sparkle): o outline, f fill, p centre
+    # ABILITIES tab icon (two sparkles) in the neighbouring tabs' style: 16x16,
+    # each drawn 2x2. # dark line, o inner colour, + corner softening
     SPARKLE = [
-      "........................",
-      "............o...........",
-      "............o...........",
-      "...........ofo..........",
-      "...........ofo..........",
-      "...........offo.........",
-      "..........ofpfo.........",
-      "..........ofpfo.........",
-      ".........offpffo........",
-      "........oofpppfoo.......",
-      ".....ooofffpppfffoo.....",
-      "...ooffffffpppfffffooo..",
-      ".oofffpppppppppppppfffoo",
-      "...ooofffffpppffffffoo..",
-      "......oofffpppfffooo....",
-      "........oofpppfoo.......",
-      ".........offpffo........",
-      "..........ofpfo.........",
-      "..........ofpfo.........",
-      "..........offo..........",
-      "...........ofo..........",
-      "...........ofo..........",
-      "............o...........",
-      "............o..........."
+      "............##..",
+      "...........+##+.",
+      "..........######",
+      "..........######",
+      ".....##....+##+.",
+      ".....##.....##..",
+      "....#oo#........",
+      "...+#oo#+.......",
+      ".###oooo###.....",
+      "##oooooooo##....",
+      "##oooooooo##....",
+      ".###oooo###.....",
+      "...+#oo#+.......",
+      "....#oo#........",
+      ".....##.........",
+      ".....##........."
     ]
-    SPARKLE_ON  = { "o" => [64, 64, 64], "f" => [248, 248, 248], "p" => [232, 216, 248] }
-    SPARKLE_OFF = { "o" => [64, 64, 64], "f" => [200, 208, 216], "p" => [152, 112, 216] }
+    SPARKLE_ON  = { "#" => DARK, "o" => [152, 112, 216], "+" => [96, 64, 152] }
+    SPARKLE_OFF = { "#" => DARK, "o" => [200, 208, 216], "+" => [136, 152, 168] }
+    SPARKLE_LOW = [96, 120, 136]   # "+" on the lower half of an unselected tab
 
     def self.summary(name)
       recipe = SUMMARY[name.to_s]
@@ -438,22 +432,17 @@ module KIFER
       return tile
     end
 
-    # The ABILITIES tab icon: PIF's Ability Capsule item icon, shrunk to
-    # 24x24 (dimmed on the unselected tab); the drawn sparkle if it's missing
-    TAB_ICON_ITEM = "Graphics/Items/ABILITYCAPSULE"
-
     def self.draw_tab_icon(tile, on, ox, oy)
-      draw_sparkle(tile, on, ox, oy)
-    end
-
-    def self.draw_sparkle(tile, on, ox, oy)
       colors = on ? SPARKLE_ON : SPARKLE_OFF
       SPARKLE.each_with_index do |row, y|
         x = 0
         while x < row.length
           run = 1
           run += 1 while x + run < row.length && row[x + run] == row[x]
-          fill(tile, ox + x, oy + y, run, 1, colors[row[x]]) if row[x] != "."
+          if row[x] != "."
+            c = !on && row[x] == "+" && y >= 8 ? SPARKLE_LOW : colors[row[x]]
+            fill(tile, ox + x * 2, oy + y * 2, run * 2, 2, c)
+          end
           x += run
         end
       end
@@ -474,14 +463,14 @@ module KIFER
               t2 = recolor(sel, GREEN_TO_PURPLE)
               sel.dispose
               blank_frame(t2, 48)
-              draw_tab_icon(t2, true, (t2.width - 24) / 2, 14)
+              draw_tab_icon(t2, true, (t2.width - 32) / 2, 10)
               t2
             end
           when :abil_off
             off = tile(:off_1)
             if off
               t2 = blank_frame(copy(off))
-              draw_tab_icon(t2, false, (t2.width - 24) / 2, 12)
+              draw_tab_icon(t2, false, (t2.width - 32) / 2, 10)
               t2
             end
           end

@@ -1,6 +1,6 @@
 # KIF: Elite Redux
 
-Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.41.
+Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.42.
 
 ## What it adds
 
