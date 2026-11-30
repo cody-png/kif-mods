@@ -1,5 +1,5 @@
 #===============================================================================
-# KIF: Elite Redux – setting "Item changes" (Cody, 2026-10-23: only ER's
+# KIF: Elite Redux – setting "Item changes" (2026-10-23: only ER's
 # confirmed changes to items PIF has; no new items, no game-wide rules)
 #   Type-boost items and incenses x1.3 (PIF x1.2); Muscle Band / Wise Glasses
 #   x1.15 (x1.1); Figy, Wiki, Mago, Aguav, Iapapa heal 1/2 at 1/4 HP (PIF: 1/8

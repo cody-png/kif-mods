@@ -5,11 +5,11 @@
 #                      Room); used again while it's up, it ends
 #   Revival Blessing – a fainted party Pokemon comes back with 1/2 HP. The
 #                      player picks it on the party screen, trainers revive
-#                      their first one (Cody). Not one still on the field.
+#                      their first one. Not one still on the field.
 #   Doodle           – the user and its allies copy the target's ability and
-#                      its innates for the battle (Cody: innates too)
+#                      its innates for the battle (decided: innates too)
 #   Court Change     – swaps every lasting side effect: screens, Tailwind,
-#                      hazards, KIF-ER's thorns and caltrops (Cody: everything)
+#                      hazards, KIF-ER's thorns and caltrops (decided: everything)
 #   Torch Song       – Sp. Atk +1
 #   Springtide Storm – Misty Terrain; Smashing Pumpkins – Grassy Terrain
 #   Sparkly Swirl    – cures the status of the user's whole party

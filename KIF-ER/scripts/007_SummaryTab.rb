@@ -194,7 +194,7 @@ class PokemonSummary_Scene
     return rows
   end
 
-  # Dual abilities (layout A, Cody 2026-10-13): up to 8 one-line rows,
+  # Dual abilities (layout A, 2026-10-13): up to 8 one-line rows,
   # a line under the abilities
   COMPACT_TOP = 96
   COMPACT_H   = 32
@@ -429,10 +429,10 @@ class PokemonSummary_Scene
     return true
   end
 
-  # Fusion innate picker (Cody's mockup, 2026-10-21): the 6 innates grouped by
+  # Fusion innate picker (approved mockup, 2026-10-21): the 6 innates grouped by
   # head / body on the right, the highlighted one's full text on the left
   # (Left/Right pages long texts). Any number can be ticked; Done saves only
-  # with exactly 3 (grey under, red over; Cody 2026-10-21)
+  # with exactly 3 (grey under, red over; 2026-10-21)
   def kifer_pick_innates
     head = @pokemon.get_head_species.id
     body = @pokemon.get_body_species.id

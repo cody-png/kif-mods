@@ -258,8 +258,8 @@ With Item changes On (default):
 - Pick a row with Use to read its full description.
 - Your own Pokémon's innates always show.
 - A foe's innates follow KIF's Foe Info setting (Options > KIF Settings > Battles > Foe Info):
-  - **All** (default): shown from the start of the battle.
-  - **As seen:** "???" until the innate's pop-up shows, then its name, marked "WORKED THIS BATTLE".
+  - **All:** shown from the start of the battle.
+  - **As seen** (default): "???" until the innate's pop-up shows, then its name, marked "WORKED THIS BATTLE".
 - "WORKED THIS BATTLE" marks an innate that did something in this battle.
 - KIF's move effectiveness marks in the Fight menu count a foe's innates too (for example a Levitate or Volt Absorb innate): from the start with Foe Info All, after the innate's pop-up with As seen.
 

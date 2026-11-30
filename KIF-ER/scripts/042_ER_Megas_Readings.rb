@@ -1,5 +1,5 @@
 #===============================================================================
-# KIF: Elite Redux – Megas abilities coded from Cody's readings (2026-10-20,
+# KIF: Elite Redux – Megas abilities coded from the team's readings (2026-10-20,
 # Nextdex texts). After 031 (frostbite) and 033 so their hooks exist.
 #   Backup Power  – revives at 25% HP on the spot, once per battle, when it
 #                   faints in Electric Terrain
@@ -134,7 +134,7 @@ class PokeBattle_Move
 
   # Polarity: Attack / Sp. Atk for the user's side, Defense / Sp. Def for the
   # target's. shortcut: goes by the move's category, so Psyshock / Body Press /
-  # Foul Play use the usual stat for this check; fine unless Cody sees it
+  # Foul Play use the usual stat for this check; fine unless it shows up
   alias kifer_mrd_pbCalcDamageMultipliers pbCalcDamageMultipliers unless method_defined?(:kifer_mrd_pbCalcDamageMultipliers)
   def pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
     kifer_mrd_pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)

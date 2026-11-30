@@ -2,7 +2,7 @@
 # KIF: Elite Redux – choice abilities
 #   Each species has 3 ER choice abilities; a fusion picks from its head's 3
 #   plus its body's 3. The Pokémon's ability is the picked one.
-#   Starting pick = PIF's own pick (Cody, 2026-10-13):
+#   Starting pick = PIF's own pick (2026-10-13):
 #     non-fusion: PIF ability slot 1 / 2 / hidden -> ER choice 1 / 2 / 3
 #     fusion:     slot 1 (PIF: body's ability) -> body's choice 1,
 #                 slot 2 (PIF: head's ability) -> head's choice 1,
@@ -13,13 +13,13 @@
 #   An ability set from outside (trainer data, KIF Endgame teams, events:
 #   Pokemon#ability=) wins over the ER choice: @kifer_forced = true, and
 #   PIF's own ability (@ability, then the ability slot) is used. The player's
-#   Pokémon never keep it (Cody, 2026-10-18): it is cleared for wild Pokémon
+#   Pokémon never keep it (2026-10-18): it is cleared for wild Pokémon
 #   and when one is caught, and the player picking a choice clears it.
 #   Ability Capsule / Secret Capsule (Innates on): switch between the ER
 #   choices, like the Summary does; never a plain PIF ability.
 #   An evolution keeps the pick; becoming / stopping being a fusion goes back
 #   to the starting pick.
-#   A pick the mod hasn't coded yet falls back to PIF's ability (Cody).
+#   A pick the mod hasn't coded yet falls back to PIF's ability.
 #===============================================================================
 module KIFER
   # [ability Symbols] the Pokémon can choose from (fusions: head 3 + body 3)

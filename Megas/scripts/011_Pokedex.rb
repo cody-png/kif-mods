@@ -1,5 +1,5 @@
 #===============================================================================
-# The Pokédex page opened from the Summary (Cody, 2026-10-21): while the
+# The Pokédex page opened from the Summary (2026-10-21): while the
 # Pokémon is Mega or Primal, it shows the Mega's name, category, height,
 # weight and entry (pokeemerald-expansion's text, data/megas_dex.rb). Elite
 # Redux has no entries for its Megas; those, Mega fusions and the Pokédex

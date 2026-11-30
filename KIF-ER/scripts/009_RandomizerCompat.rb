@@ -2,7 +2,7 @@
 # KIF: Elite Redux – KIF randomizer
 #   When the randomizer's "Abilities" is on (Random / Flavour / Bound), the
 #   ER abilities are rolled too. A new row under it on the Pokémon data page
-#   picks what is rolled (Cody, 2026-10-13):
+#   picks what is rolled (2026-10-13):
 #     Choice  – each species' 3 choice abilities
 #     Innates – each species' 3 innates
 #     Both

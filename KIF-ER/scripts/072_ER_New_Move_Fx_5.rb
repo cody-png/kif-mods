@@ -7,15 +7,15 @@
 #   Toxic Needles   – hits 2-5 times; 10% poison per hit
 #   Jungle Healing  – the user and its allies heal 1/4 max HP and their status
 #   Diamond Blade   – 10% bleeding and, rolled apart, 10% Stealth Rock on the
-#                     target's side (Cody: both)
-#   Last Respects   – +50 power per fainted Pokemon in the user's party (Cody)
+#                     target's side (decided: both)
+#   Last Respects   – +50 power per fainted Pokemon in the user's party
 #   Jagged Punch    – 10% Stealth Rock on the target's side
 #   Barb Barrage    – 30% poison; x1.5 power against a target with a status
 #   Infernal Parade – 30% burn; x1.5 power against a target with a status
 #   No Retreat      – all the user's stats +1; it can't switch out after
 #   Requiem, Shadow Fangs – 10% Ghost-type Curse on the target
 #   Shelter         – Defense +2 for the user and its partner
-#   Alluring Voice  – confuses a target with any raised stat (Cody: whenever
+#   Alluring Voice  – confuses a target with any raised stat (decided: whenever
 #                     it was raised)
 #   Cheap Shot      – PIF's Shadow Force class (vanishes, then hits through
 #                     Protect)

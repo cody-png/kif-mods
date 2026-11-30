@@ -1,10 +1,10 @@
 #===============================================================================
-# Settings (Options > Modules > Mod Settings > Megas). Cody's design:
+# Settings (Options > Modules > Mod Settings > Megas). Design:
 #   Mega mode:       Once per battle (default) / Permanent (one per party) /
 #                    Permanent+ (every holder)
 #   Primal trigger:  Auto (on switch-in) / Manual (the Mega button)
 #   Mega fusion stats: Full (default; each Mega half adds its whole boost,
-#                    Cody 2026-10-26) / Split (PIF's 2/3 + 1/3 share)
+#                    2026-10-26) / Split (PIF's 2/3 + 1/3 share)
 #   Mega fusion sprite: Striped (default) / Fusion sprite (the player's own
 #                    <head>.<body>.png in Graphics/CustomBattlers/Megas, if any)
 # Trainers follow the same rules as the player.

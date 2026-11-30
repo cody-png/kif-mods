@@ -1,5 +1,5 @@
 #===============================================================================
-# KIF: Elite Redux – ER tutor moves in KIF's Tutor.net (Cody, 2026-10-22: pay
+# KIF: Elite Redux – ER tutor moves in KIF's Tutor.net (2026-10-22: pay
 # once each)
 #   While Tutor.net is open (Moves applied), every ER tutor move a party
 #   member can learn is listed at P10,000, Tutor.net's own tutor price. Paying

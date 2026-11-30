@@ -156,7 +156,7 @@ class PokemonSummary_Scene
   end
 end
 
-# Mega Evolution message without the Mega Ring (Cody: "Charizard's
+# Mega Evolution message without the Mega Ring ("Charizard's
 # Charizardite X is reacting!"); PIF's text still has the trainer and ring
 module Megas
   MEGA_TEXT = "{1}'s {2} is reacting to {3}'s {4}!" unless defined?(MEGA_TEXT)

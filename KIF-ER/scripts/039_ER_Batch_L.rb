@@ -728,14 +728,14 @@ BattleHandlers::UserAbilityOnHit.add(:YUKIONNA,
 KIFER::BatchL::COUNTS_AS.each { |part, wholes| KIFER.counts_as(part, *wholes) }
 
 #===============================================================================
-# Mega Sol and Unseen Fist: the Elite Redux versions (Cody, 2026-10-19). Megas
+# Mega Sol and Unseen Fist: the Elite Redux versions (2026-10-19). Megas
 # adds Z-A versions too; it leaves an ability alone once KIF-ER registered it.
 #===============================================================================
 KIFER.er_code(:MEGASOL, :UNSEENFIST)
 
 # Mega Sol – Chloroplast (its moves act as in harsh sunlight) + Grassy Surge
 # (8 turns, 12 with Terrain Extender). With Innates Off, Megas' official
-# version runs instead (Cody, 2026-10-19), so these stand down; Unseen Fist too.
+# version runs instead (2026-10-19), so these stand down; Unseen Fist too.
 class << KIFER::BatchH
   alias kifer_l_chloroplast? chloroplast? unless method_defined?(:kifer_l_chloroplast?)
   def chloroplast?(user)

@@ -25,7 +25,7 @@ class PokeBattle_Battler
   end
 
   # Innates that count right now. A copy of the main ability or of another
-  # innate counts too: copies stack (Cody, 2026-10-13).
+  # innate counts too: copies stack (2026-10-13).
   INNATES_NONE = [].freeze
 
   def active_innates

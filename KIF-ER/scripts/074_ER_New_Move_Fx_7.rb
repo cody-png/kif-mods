@@ -11,14 +11,14 @@
 #   Behemoth Bash   – Body Press (067); double damage against a Mega
 #   Take Heart      – cures the user's status; Sp. Atk and Sp. Def +1
 #   Rage Fist       – +20 power per hit the user took this battle, up to +120
-#                     (Cody: switching out doesn't reset it)
+#                     (decided: switching out doesn't reset it)
 #   Bitter Malice   – 30% frostbite (PIF's freeze class, 031 turns it into
 #                     frostbite); x1.5 against a target with a status
 #   Salt Cure       – the target loses 1/8 max HP each turn (1/4 if Water or
 #                     Steel) until it leaves the field
 #   Sandsear Storm  – starts a sandstorm
 #   Sappy Seed      – Leech Seed on the target; Bramble Blast – 30% Leech Seed
-#   Ceaseless Edge  – a layer of Spikes on the target's side (Cody: ER's
+#   Ceaseless Edge  – a layer of Spikes on the target's side (decided: ER's
 #                     "Splinters" are never explained)
 #   Spicy Extract   – the target's Attack +2 and Defense -2
 #   Bolt Beak, Fishious Rend – double power if the target hasn't moved yet

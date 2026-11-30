@@ -171,7 +171,7 @@ module KIFER
     end
 
     # A foe's abilities shown from the start: KIF 1.2.3+'s Foe Info setting
-    # (All, the default, or As seen); older KIF: always (Cody, 2026-10-25)
+    # (All, or As seen, the default); older KIF: always
     def self.show_all?
       return true if !defined?(KIF::BattleInfo) || !KIF::BattleInfo.respond_to?(:show_all?)
       return KIF::BattleInfo.show_all?

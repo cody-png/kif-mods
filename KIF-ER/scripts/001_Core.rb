@@ -32,7 +32,7 @@ module KIFER
   end
 
   # New battle mechanics the abilities need (fog, frostbite, fear...). One
-  # setting turns them all on or off (Cody, 2026-10-13: "just one toggle";
+  # setting turns them all on or off (2026-10-13: "just one toggle";
   # one setting per mechanic later if players ask). Off = abilities that
   # would cause them don't.
   #   KIFER.feature(:fog, "Fog", "...")  -> records the mechanic
@@ -68,7 +68,7 @@ module KIFER
   end
 
   # Each part has its own setting; Innates (enabled?) is innates and choice
-  # abilities only (Cody, 2026-10-19: KIF:ER is a conversion mod)
+  # abilities only (2026-10-19: KIF:ER is a conversion mod)
   def self.feature_on?(_id = nil)
     v = setting(SETTING_FEATURES, 1)
     return v == 1 || v == true
@@ -109,7 +109,7 @@ module KIFER
   end
 
   # The 6 innates a fusion picks its 3 from (head's 3, then body's 3). An
-  # innate both have is in twice: copies of the same ability stack (Cody,
+  # innate both have is in twice: copies of the same ability stack (
   # 2026-10-13: two Thick Fats = 1/4 damage, three = 1/8)
   def self.fusion_pool(head_id, body_id)
     return species_innates(head_id) + species_innates(body_id)

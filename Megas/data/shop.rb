@@ -1,4 +1,4 @@
-# Stone shop: Saffron City's Poke Mart, tiered (Cody: "Tiered by badges").
+# Stone shop: Saffron City's Poke Mart, tiered ("Tiered by badges").
 # Edit freely: move a stone to another tier, change the price. A stone of an
 # Elite Redux Mega is only sold while KIF:ER is on.
 #   :silph  - after Silph Co is cleared (PIF switch 228)

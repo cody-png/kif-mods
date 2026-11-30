@@ -1,5 +1,5 @@
 #===============================================================================
-# KIF: Elite Redux – dual abilities (Cody, 2026-10-13)
+# KIF: Elite Redux – dual abilities (2026-10-13)
 #   When another mod gives a fusion a 2nd ability (Kanto Reloaded's Double
 #   Abilities, Ghost's Master/Unstable/Ultra/Chaos Splicers, or PIF's double
 #   abilities switch), that fusion gets:

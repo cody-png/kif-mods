@@ -141,7 +141,7 @@ class PokeBattle_AI
       begin
         return ret if moldBreaker || typeMod < Effectiveness::NORMAL_EFFECTIVE * 4
         return ret unless target.hasActiveAbility?(:SOLIDROCK) && DiffDupes.ability_on?(:SOLIDROCK)
-        return target.hasActiveAbility?(:FILTER) ? 0.5 * 0.75 : 0.5   # both: they stack (Cody's rule)
+        return target.hasActiveAbility?(:FILTER) ? 0.5 * 0.75 : 0.5   # both: they stack (the stacking rule)
       rescue StandardError => e
         DiffDupes.log("AI Solid Rock: #{e.class}: #{e.message}")
         return ret

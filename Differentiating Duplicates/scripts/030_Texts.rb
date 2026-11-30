@@ -51,7 +51,7 @@ module DiffDupes
     end
   end
 
-  # Cody's approved drafts (2026-10-19)
+  # Approved drafts (2026-10-19)
   module MoveText
     TEXTS = {
       :DETECT     => "Lets the user dodge attacks that turn. Moves that can't miss still hit.",

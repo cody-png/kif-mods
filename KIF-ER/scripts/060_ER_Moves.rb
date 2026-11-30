@@ -9,8 +9,8 @@
 #     and tutors can teach. PIF egg moves stay. ER moves PIF lacks are left
 #     out for now. Fusions combine head + body as usual.
 #   * ER tutor moves: Tutor.net only (076); Change moves (party menu) offers
-#     KIF's own list (Cody, 2026-10-25).
-#   * Getting an HM also gives its field tool (ER lists drop many HMs, Cody
+#     KIF's own list (2026-10-25).
+#   * Getting an HM also gives its field tool (ER lists drop many HMs,
 #     2026-10-18: "it's just an HM Slave"). A save with HMs gets them on load.
 #   All in memory: the game data objects are changed in place and PIF's values
 #   are put back when the setting (or Innates) goes Off. Nothing new is saved.

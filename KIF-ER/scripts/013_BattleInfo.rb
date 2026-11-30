@@ -3,7 +3,7 @@
 #   KIF::BattleInfo.register_abilities(:kif_er) lists each battler's innates
 #   (and a dual fusion's Ability 2) under its main ability.
 #   - Your own Pokémon: always shown.
-#   - A foe's innate: shown from the start (Cody, 2026-10-25: as in Elite
+#   - A foe's innate: shown from the start (2026-10-25: as in Elite
 #     Redux); "???" until its pop-up only with KIF 1.2.3+'s Foe Info: As seen.
 #   - "Worked this battle": its handler changed something, showed a message or
 #     a pop-up (004_Triggers.rb notes it; not while the battle AI is only

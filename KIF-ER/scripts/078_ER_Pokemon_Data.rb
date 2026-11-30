@@ -1,5 +1,5 @@
 #===============================================================================
-# KIF: Elite Redux – setting "Pokemon data" (Cody, 2026-10-22: one setting,
+# KIF: Elite Redux – setting "Pokemon data" (2026-10-22: one setting,
 # On by default)
 #   On: every PIF species takes Elite Redux's base stats and types
 #   (data/er_stats.rb: 328 species change stats, 48 change types, e.g. Flygon

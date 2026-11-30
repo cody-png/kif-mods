@@ -106,7 +106,7 @@ module KIFER
     # Uses a move for an ability, outside the battler's turn (ER's "extra
     # move"). No PP, and the battler's last-move records are left as they
     # were. It never misses: pbUseMove's special usage skips the accuracy roll
-    # (Cody, 2026-10-19), but a Pokemon in the air or underground still dodges.
+    # (2026-10-19), but a Pokemon in the air or underground still dodges.
     def self.use_extra_move(user, move_id, target_idx, power = nil, ability = nil)
       battle = user.battle
       return false if !GameData::Move.exists?(move_id)

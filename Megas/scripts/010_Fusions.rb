@@ -1,5 +1,5 @@
 #===============================================================================
-# Mega fusions (Cody, 2026-10-20: option C, the overlay; no new species).
+# Mega fusions (2026-10-20: option C, the overlay; no new species).
 #   * The fusion holds one stone: the half it fits Mega Evolves. If the
 #     player's bag has a stone for the other half, that half goes Mega too
 #     (Mega Charizard x Mega Blastoise). Trainers never do Mega + Mega.
@@ -9,13 +9,13 @@
 #   * The fused data is PIF's own FusedSpecies with the Mega half (or halves)
 #     swapped in, so PIF's fusion rules (dominant stats, types) apply.
 #   * The self-fusion boost only for matching Megas (X x X, never X x Y).
-#   * Stats (Cody, 2026-10-26, setting "Mega fusion stats"): Full, the default,
+#   * Stats (2026-10-26, setting "Mega fusion stats"): Full, the default,
 #     adds each Mega half's whole boost to the plain fusion (one half +100
 #     BST, both +200); Split uses PIF's 2/3 + 1/3 share with the Mega half in.
-#   * Sprite (Cody, 2026-10-22): both halves' own sprites drawn together,
+#   * Sprite (2026-10-22): both halves' own sprites drawn together,
 #     striped where they overlap (striped_fusion). Only when a half's sprite
 #     is missing: the fusion sprite + aura. The Mega badge is on the HP bar
-#     only (Cody, 2026-11-12), never on the sprite.
+#     only (2026-11-12), never on the sprite.
 # State: @megas_form = [head Mega id or nil, body Mega id or nil].
 #===============================================================================
 module Megas
@@ -109,7 +109,7 @@ module Megas
   # A Mega fusion's sprite: the two halves' sprites (a Mega half its Mega's,
   # the other its species' normal one) on one 288 px canvas, centred, feet on
   # the body's ground line. Where both cover a pixel, sprite-pixel rows (3 game
-  # rows) alternate: even = body, odd = head (Cody: one sprite pixel, so the
+  # rows) alternate: even = body, odd = head (decided: one sprite pixel, so the
   # stripes stay even when screens draw sprites at 2/3). nil = a half has no
   # sprite. Shiny: the striped sprite takes the fusion's hue.
   STRIPE = 3 unless defined?(STRIPE)
@@ -170,7 +170,7 @@ module Megas
 
   # Mega aura (an animated rainbow ring, see Aura) on a fusion's sprite, on a
   # private copy, in sprite pixels (the bitmap's own scale). aura false: just
-  # the private copy. No badge on the sprite (Cody, 2026-11-12): the HP bar
+  # the private copy. No badge on the sprite (2026-11-12): the HP bar
   # already shows it.
 
   def self.decorate!(anim, aura = true)
@@ -210,7 +210,7 @@ module Megas
   end
 
   #-----------------------------------------------------------------------------
-  # The aura is a rainbow that flows across the ring (Cody, 2026-11-12). Its
+  # The aura is a rainbow that flows across the ring (2026-11-12). Its
   # FRAMES hue steps are drawn once per sprite; every STEP game frames the next
   # one is copied into the sprite's own bitmap, so every screen that shows the
   # bitmap (summary, battle, EBDX) animates with no code of its own.

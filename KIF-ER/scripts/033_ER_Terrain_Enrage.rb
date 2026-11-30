@@ -245,7 +245,7 @@ module KIFER
       end
     end
 
-    # Stalwart's ER parts; with Innates Off, Megas' official one runs (Cody, 2026-10-19)
+    # Stalwart's ER parts; with Innates Off, Megas' official one runs (2026-10-19)
     def self.stalwart?(battler)
       return KIFER.enabled? && battler.hasActiveAbility?(:STALWART)
     end

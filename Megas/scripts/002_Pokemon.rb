@@ -39,12 +39,12 @@ module Megas
   # with One per party); everyone else, Primals too, turns back. Once per
   # battle: everyone turns back. Run at battle start and end, on the Summary
   # and when the setting changes.
-  # One per party is sticky (Cody, 2026-10-20): the current Mega keeps the
+  # One per party is sticky (2026-10-20): the current Mega keeps the
   # slot until it faints, leaves the party or loses its stone; then the next
   # able holder in party order gets it at the next check. Fainted Pokémon are
   # never Mega, so a revived former Mega comes back normal. Pokémon in the PC
   # are never Mega.
-  # Primals stay in both Permanent modes (Cody, 2026-10-21) while able and
+  # Primals stay in both Permanent modes (2026-10-21) while able and
   # holding their orb; they don't take the One per party slot.
   def self.sync(party)
     return if !party
@@ -101,14 +101,14 @@ module Megas
     return defined?(::KIFER) && KIFER.respond_to?(:enabled?) && KIFER.enabled? ? true : false
   end
 
-  # These rows show the design of ER's other form (Q18, Cody 2026-10-22), so
+  # These rows show the design of ER's other form (Q18, 2026-10-22), so
   # they take that form's ER stats and types
   ER_FORM = { :DRAGONITE_MEGA => :DRAGONITE_MEGA_Y, :DRAGONITE_MEGA_Y => :DRAGONITE_MEGA,
               :FROSLASS_MEGA => :FROSLASS_MEGA_Y, :FROSLASS_MEGA_Y => :FROSLASS_MEGA,
               :SKARMORY_MEGA => :SKARMORY_MEGA_Y, :SKARMORY_MEGA_Y => :SKARMORY_MEGA,
               :CHANDELURE_MEGA => :CHANDELURE_MEGA_Y, :CHANDELURE_MEGA_Y => :CHANDELURE_MEGA } unless defined?(ER_FORM)
 
-  # KIF-ER's "Pokemon data" setting On (Cody, 2026-10-22): ER's [stats, types]
+  # KIF-ER's "Pokemon data" setting On (2026-10-22): ER's [stats, types]
   # for this Mega, else nil
   def self.er_form(id)
     return nil if !defined?(::KIFER::PokemonData) || !KIFER::PokemonData.respond_to?(:er_form)

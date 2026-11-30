@@ -1,9 +1,9 @@
 #===============================================================================
 # KIF: Elite Redux – effects for Elite Redux moves PIF doesn't have, batch 4
 #   Corrosive Gas   – hits everyone next to the user; each one hit loses its
-#                     item for the battle (Knock Off's way; Cody: the ally too)
+#                     item for the battle (Knock Off's way; the ally too)
 #   Scorched Earth  – fully a Ground move (type, STAB, immunities) against a
-#                     target Ground hits harder than Fire (Cody); airborne
+#                     target Ground hits harder than Fire; airborne
 #                     targets and ties get Fire; 10% burn
 #   Electro Shot    – two turns, Sp. Atk +1 on the charging turn; in rain it
 #                     fires at once (Solar Beam's way)
@@ -11,7 +11,7 @@
 #                     less damage this turn
 #   Misty Explosion – the user faints (Explosion); x1.5 on Misty Terrain
 #                     (grounded user)
-#   Berry Smash     – fails without a held berry (Cody); after hitting, the
+#   Berry Smash     – fails without a held berry; after hitting, the
 #                     user eats its berry and gets the effect
 #   Triple Dive     – hits 3 times
 #   Smite           – 20% paralysis; grounds the target (Smack Down)

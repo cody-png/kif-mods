@@ -1,6 +1,6 @@
 #===============================================================================
 # The abilities of Z-A's new Megas that PIF doesn't have, working as in Z-A /
-# Pokémon Champions (Cody: "Create the ability that they use in Z-A"):
+# Pokémon Champions ("Create the ability that they use in Z-A"):
 #   Mega Sol    (Mega Meganium)   its moves act as if the weather were harsh sunlight
 #   Aura Guard  (Mega Lucario Z)  contact moves deal it half damage
 #   Sharpness   (Mega Absol Z)    slicing moves x1.5
@@ -11,7 +11,7 @@
 #                                 Rage Powder, Spotlight, Lightning Rod, Storm Drain)
 # One another mod already registered is left alone (handlers included): with
 # KIF-ER's Innates on, its Elite Redux versions are used. With KIF-ER installed
-# but Innates off, Megas' Z-A versions run (Cody, 2026-10-19: "without KIF:ER:
+# but Innates off, Megas' Z-A versions run (2026-10-19: "without KIF:ER:
 # official ability"; KIF-ER's own handlers stand down then).
 #===============================================================================
 module Megas
@@ -79,7 +79,7 @@ class PokeBattle_Battle
   attr_accessor :megas_user   # the battler using a move right now (nil between moves)
   attr_accessor :megas_view   # who a weather check is for during a Mega Sol move (nil: the move itself)
 
-  # Mega Sol (Cody, 2026-10-22): during its own move, that move and the user's
+  # Mega Sol (2026-10-22): during its own move, that move and the user's
   # own checks see harsh sunlight whatever the weather is; the target and
   # everyone else see the real weather (Desolate Land's sun is left alone)
   alias megas_pbWeather pbWeather unless method_defined?(:megas_pbWeather)

@@ -1,20 +1,20 @@
 #===============================================================================
 # KIF: Elite Redux – effects for Elite Redux moves PIF doesn't have, batch 3
 #   Dragon Cheer    – the user and its allies: critical-hit ratio +1, +2 for
-#                     Dragon types (Cody: the user too); fails if none can
-#   Life Dew        – the user and its allies heal 1/4 of their max HP (Cody: HP
+#                     Dragon types (decided: the user too); fails if none can
+#   Life Dew        – the user and its allies heal 1/4 of their max HP (decided: HP
 #                     only, no status cure)
 #   Expanding Force – on Psychic Terrain (grounded user): x1.5 power and hits
 #                     all foes
 #   Creeping Thorns – sets KIF-ER's creeping thorns (061) on the foes' side
 #   Scale Shot      – hits 2-5 times, then the user's Speed +1, Defense -1
 #   Wyrm Wind       – hits 2-5 times, then the user's Speed +1, Sp. Def -1
-#   Steel Beam      – the user loses 1/2 of its max HP, hit or miss (Cody)
+#   Steel Beam      – the user loses 1/2 of its max HP, hit or miss
 #   Eerie Spell     – the target's last move loses 6 PP; never misses in fog
 #   Rapid River     – hits twice; its chance drenches (031)
 #   Eerie Fog       – sets fog (030) for 8 turns, 12 with a Smoke Ball
 #   Caltrops        – the next grounded foe to come in starts bleeding (031),
-#                     then the caltrops are gone (Cody); Rapid Spin and Defog
+#                     then the caltrops are gone; Rapid Spin and Defog
 #                     clear them with the thorns
 #   Battle AI (both): each is scored as the PIF move it works like.
 #===============================================================================

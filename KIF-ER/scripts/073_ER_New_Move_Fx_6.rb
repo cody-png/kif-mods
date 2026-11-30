@@ -2,9 +2,9 @@
 # KIF: Elite Redux – effects for Elite Redux moves PIF doesn't have, batch 6
 #   Mortal Spin     – Rapid Spin (its own side's hazards and KIF-ER's thorns)
 #                     and poisons the foes it hits
-#   Super Hot Flame – x1.5 in rain instead of halved (Cody)
+#   Super Hot Flame – x1.5 in rain instead of halved
 #   Ghastly Echo    – U-turn; the Pokemon coming in does x1.5 damage that turn
-#                     and its next (Cody)
+#                     and its next
 #   Drain Brain     – Strength Sap on Sp. Atk
 #   Fertile Fangs   – 10% Leech Seed
 #   Jagged Horns    – 10% flinch and, rolled apart, 10% bleeding
@@ -12,7 +12,7 @@
 #   Rip and Tear    – the target's Speed -1; 50% bleeding (no repeat: 068)
 #   Snipe Shot      – can't be redirected (Follow Me, Lightning Rod...)
 #   Tidy Up         – clears hazards, thorns and caltrops on both sides and
-#                     every substitute (Cody: both sides); Attack and Speed +1
+#                     every substitute (decided: both sides); Attack and Speed +1
 #   Web Shot        – sets Sticky Web on the target's side
 #   Freezy Frost    – resets every Pokemon's stat changes (Haze)
 #   Baddy Bad       – sets Reflect on the user's side

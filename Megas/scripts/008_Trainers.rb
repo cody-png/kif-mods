@@ -1,7 +1,7 @@
 #===============================================================================
-# Trainers with Mega Stones (Cody): Gym Leaders, the Elite Four and the
+# Trainers with Mega Stones: Gym Leaders, the Elite Four and the
 # Champion (PIF's GYM_LEADERS_TYPES), and the Rival, all only after Silph Co
-# (Cody, 2026-10-19: nobody has Megas before the player can buy stones). Their ace,
+# (2026-10-19: nobody has Megas before the player can buy stones). Their ace,
 # the highest-level Pokémon that has a Mega (the last one on a tie), gets its
 # stone at the start of battle (a fused ace: for a random half that has a
 # Mega). Randomized teams get the same rule. A team
@@ -43,7 +43,7 @@ module Megas
       ace, picks = pk, found if !ace || pk.level >= ace.level
     end
     return if !ace
-    half, stone = picks.sample   # a fused ace: a random half (Cody, 2026-10-21)
+    half, stone = picks.sample   # a fused ace: a random half (2026-10-21)
     ace.instance_variable_set(:@megas_fusion_half, half) if half   # a stone that fits both halves
     ace.item = stone
   end

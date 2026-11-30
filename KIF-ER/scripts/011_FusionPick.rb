@@ -9,7 +9,7 @@
 #   use too: the parents' picks are read before PIF changes the species, and
 #   the ability PIF stored is read after.
 #
-#   Fusion ability picker (Cody, 2026-10-13): with Innates on, PIF's ability
+#   Fusion ability picker (2026-10-13): with Innates on, PIF's ability
 #   row (only the two parents' current abilities) is taken off its fusion
 #   screen, and once the fusion is done the player picks from all of the
 #   fusion's choices (head's 3 + body's 3); dual fusions pick Ability 1 and 2.
