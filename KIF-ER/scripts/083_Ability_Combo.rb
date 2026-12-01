@@ -32,6 +32,10 @@ module KIFER
                       :TargetAbilityAfterMoveUse, :EORWeatherAbility, :EORHealingAbility,
                       :EOREffectAbility, :EORGainItemAbility].freeze
 
+    DIFFERS = "Not the same as the rows above.".freeze
+    # what taken_facts calls a plain hit's kinds
+    KINDS = { "all hits" => [:contact, :phys, :special], "physical" => [:contact, :phys],
+              "special" => [:special], "contact hits" => [:contact], "other physical" => [:phys] }.freeze
     ASSUMES = "Plain foe, full HP, moving first, no status/weather/item. Rest not worked out.".freeze
     WIDTH = 22        # characters a line of the 224 px panel holds
     MAX_LINES = 14    # two pages
@@ -371,7 +375,8 @@ module KIFER
           if !crit_done && m.all? { |x| x[:crit_values] }
             crit_done = true
             mult = m.map { |x| x[:crit_values][0] / x[:hits_each][0] }
-            add.call("Critical hits", ratio_text(mult, copies) && "damage " + ratio_text(mult, copies))
+            r = ratio_text(mult, copies)
+            add.call("Critical hits", r && "#{r} over a normal crit")
           end
           [["Effect chance", :effect], ["Flinch chance", :flinch]].each do |head, k|
             v = m.map { |x| x[k] || 0 }
@@ -427,6 +432,124 @@ module KIFER
       end
 
       #-------------------------------------------------------------------------
+      # Each ratio above is one ability's own share, which reads as the total.
+      # Where other ticked abilities change the same figure, these rows say what
+      # the whole set does against no abilities at all
+      #-------------------------------------------------------------------------
+      def together_rows(pkmn, full, set, id, facts, taken)
+        return [] if (set - [id]).compact.empty?
+        bare = nil
+        none = lambda { bare ||= measure(pkmn, [nil]) }   # a battle of its own: only if needed
+        found = {}   # [heading when it isn't a move, figure] => who
+        facts.each do |head, name, value|
+          own = value[/\Ax[\d.]+/]
+          next if !own
+          total, words, changed = total_of(head, name, full, none.call)
+          next if !total || (!changed && "x" + num(total) == own)
+          who = head == "Damage dealt" ? name : (head == "Speed" ? "Speed" : "Crit damage")
+          (found[[head == "Damage dealt", "x#{num(total)}#{words}"]] ||= []) << who
+        end
+        rows = found.map { |(_, value), who| "#{who.join(', ')}: #{value}" }
+        return rows if !taken.any? { |value, _| value.start_with?("x") }
+        return rows if !none.call[:taken] || !full[:taken]
+        more = taken_together(full, none.call, taken)
+        # a cut that ends once it has moved can't share one figure with the rest
+        more = [DIFFERS] if !more.empty? && !(set & BEFORE_MOVE).empty?
+        return rows + more
+      end
+
+      # Only the hits the rows above are about, and only where the figure differs.
+      # A plain row ("all hits", "physical"...) also stands for every type that
+      # has no row of its own, so those are looked at too
+      def taken_together(full, bare, taken)
+        found = {}   # [figure, kinds, a plain hit?] => type names
+        ratio = lambda do |type, kind|
+          a, b = full[:taken][[type, kind]], bare[:taken][[type, kind]]
+          "x" + num(a / b) if a && b && b != 0
+        end
+        add = lambda do |name, by, plain|
+          by.each { |v, ks| (found[[v, ks, plain]] ||= []) << name }
+        end
+        listed = taken.flat_map { |_, who| who.is_a?(Array) ? who : [] }
+        names = TYPES.map { |t| [GameData::Type.get(t).name, t] }.to_h
+        taken.each do |value, who|
+          own = value[/\Ax[\d.]+/]
+          next if !own
+          plain = !who.is_a?(Array)
+          kinds = plain ? KINDS[who] : [:phys, :special]
+          kinds = [:phys] if value.include?("(physical)")
+          kinds = [:special] if value.include?("(special)")
+          if !plain
+            who.each do |name|
+              by = {}
+              kinds.each { |k| v = ratio.call(names[name], k); (by[v] ||= []) << k if v && v != own }
+              add.call(name, by, false)
+            end
+            next
+          end
+          by = {}
+          kinds.each { |k| v = ratio.call(:QMARKS, k); (by[v] ||= []) << k if v && v != own }
+          add.call(nil, by, true)
+          (names.keys - listed).each do |name|
+            by = {}
+            (kinds & [:phys, :special]).each do |k|
+              v = ratio.call(names[name], k)
+              next if !v || v == ratio.call(:QMARKS, k) || full[:taken][[names[name], k]] == 0
+              (by[v] ||= []) << k
+            end
+            add.call(name, by, false)
+          end
+        end
+        return found.map do |(v, ks, plain), who|
+          label = if plain then KINDS.key(ks) || "other hits"
+                  else who.uniq.join(", ") + (ks.length == 1 ? " (#{ks[0] == :phys ? 'physical' : 'special'})" : "")
+                  end
+          "Taken, #{label}: #{v}"
+        end
+      end
+
+      # [the whole set's figure against nothing, words after it, hit count changed]
+      def total_of(head, name, full, bare)
+        if head == "Speed"
+          return [full[:speed].to_f / bare[:speed], "", false] if full[:speed] && bare[:speed].to_i > 0
+          return nil
+        end
+        i = full[:moves].index { |m| m && m[:name] == name }
+        a = i && full[:moves][i]
+        b = i && bare[:moves][i]
+        return nil if !a || !b || !a[:hits_each] || !b[:hits_each]
+        words = ""
+        changed = false
+        if head == "Critical hits"
+          return nil if !a[:crit_values] || !b[:crit_values]
+          x, y = [a, b].map { |m| m[:crit_values][0] / m[:hits_each][0] }
+        elsif [a, b].any? { |m| m[:hits][0] != m[:hits][1] }
+          # a random number of hits on either side: one hit against one hit, and
+          # the number of hits said when the set changes it
+          x, y = [a, b].map { |m| m[:hits_each][0] }
+          words = " a hit"
+          changed = a[:hits] != b[:hits]
+          if changed
+            count = lambda { |h| h[0] == h[1] ? h[0].to_s : "#{h[0]}-#{h[1]}" }
+            words += ", #{count.call(b[:hits])} -> #{count.call(a[:hits])} hits"
+          end
+        else
+          x, y = a[:hits_each].sum, b[:hits_each].sum
+        end
+        return y > 0 ? [x / y, words, changed] : nil
+      end
+
+      # Never at the cost of the rows above: the block, else one line, else nothing
+      def with_together(pairs, rows, notes, added = false)
+        return pairs if rows.empty?
+        [rows.join("\n"), DIFFERS].each do |text|
+          more = pairs + [[added ? "Together, if added" : "All ticked together", text]]
+          return more if fits?(more, notes)
+        end
+        return pairs
+      end
+
+      #-------------------------------------------------------------------------
       # The view's pairs
       #-------------------------------------------------------------------------
       def build(pkmn, chosen, innates, id)
@@ -470,6 +593,7 @@ module KIFER
           pairs << ["With this set", "Not worked out."] if facts.empty? && taken.empty? && notes.empty?
           break if fits?(pairs, notes)
         end
+        pairs = with_together(pairs, together_rows(pkmn, list.last, sets.last, id, facts, taken), notes, !intro.empty?)
         return fit(pairs, notes)
       end
 
