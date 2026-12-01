@@ -1,0 +1,13 @@
+{
+  "id": "qol_extras",
+  "name": "QoL Extras",
+  "version": "1.0.0",
+  "author": "codydotpng",
+  "description": "Day Care and Wonder Trade in the pause menu, Exp. All from the start, and a per-Pokemon level lock (party menu: Lock level / Unlock level). Each has its own on/off setting: Mod Settings > QoL Extras.",
+  "scripts": [
+    "main.rb"
+  ],
+  "dependencies": [],
+  "requires_kif": ">=2.0.0",
+  "enabled": true
+}

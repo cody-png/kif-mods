@@ -9,3 +9,4 @@ One folder per mod, each with its mod.json. Modpacks go in modpacks/<name>/modpa
 | KIF: Elite Redux | 0.6.43 |
 | Megas | 0.6.5 |
 | Differentiating Duplicates | 0.6.6 |
+| QoL Extras | 1.0.0 |
