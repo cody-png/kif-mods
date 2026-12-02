@@ -184,6 +184,22 @@ module KIFER
       return ids.is_a?(Array) ? ids : []
     end
 
+    # KIF's Overworld Poison (On / On+Healing) takes no HP from Immunity, Poison
+    # Heal and Magic Guard; Elite Redux's other Magic Guard abilities and its
+    # Toxic Boost (immune to poison damage) are spared too, main or innate
+    FIELD_POISON_PROOF = [:IMPENETRABLE, :COSMICDUST, :APPLEENLIGHTENMENT, :CONJUREROFDECEIT,
+                          :IMMOVABLEOBJECT, :CHESTNUTSHIELD].freeze
+
+    def self.field_poison_proof?(pkmn)
+      return false unless defined?(KIF::Mechanics) && KIF::Mechanics.respond_to?(:walking) && KIF::Mechanics.walking
+      return false unless pkmn.status == :POISON
+      list = FIELD_POISON_PROOF.select { |a| GameData::Ability.exists?(a) }
+      list += [:TOXICBOOST] if KIFER::ERVersions.on?
+      list.any? { |a| pkmn.kifer_as_hasAbility?(a) || (KIFER.enabled? && innate_has?(pkmn, a)) }
+    rescue StandardError
+      return false
+    end
+
     def self.splash_innate(battler)
       return nil if !battler || !battler.respond_to?(:innate_ids) || !battler.pokemon
       ids = battler.innate_ids
@@ -213,6 +229,7 @@ class Pokemon
   alias kifer_as_hasAbility? hasAbility? unless method_defined?(:kifer_as_hasAbility?)
   def hasAbility?(check_ability = nil)
     return true if kifer_as_hasAbility?(check_ability)
+    return true if check_ability == :IMMUNITY && KIFER::AbilitySites.field_poison_proof?(self)
     return false if check_ability.nil? || !KIFER.enabled?
     return KIFER::AbilitySites.innate_has?(self, check_ability)
   end
