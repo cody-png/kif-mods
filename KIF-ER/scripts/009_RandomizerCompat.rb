@@ -57,7 +57,7 @@ module KIFER
           my = rk.new_types_of(s, types).compact.uniq
           key = my.sort
           unless rolled[key]
-            pool = rk.ability_pool(my)
+            pool = er_rand_pool(my, rk)
             ch = pool.sample(3)
             inn = (pool - ch).sample(3)
             inn += (pool - inn).sample(3 - inn.length) if inn.length < 3
@@ -77,6 +77,33 @@ module KIFER
 
   class << self
     attr_reader :er_pool
+  end
+
+  # Flavour and Bound: the abilities Elite Redux gives Pokemon of these types
+  # (the randomizer's own lists hold 6 to 16 per type, ER's 69 to 190, so a
+  # type's every Pokemon no longer shares the same few). Random: the
+  # randomizer's full pool. Bans and "No self-harm" apply either way.
+  def self.er_rand_pool(my_types, rk = KIF::Rand)
+    return rk.ability_pool(my_types) unless [2, 3].include?(rk.dget(:abilities))
+    pool = my_types.flat_map { |t| er_type_table[t] || [] }.uniq
+    pool = pool.select { |a| coded?(a) && rk.ability_ok?(a, my_types) }
+    pool |= rk.ability_pool(my_types) if pool.length < 6   # a rare type: top up
+    return pool.sort_by { |a| GameData::Ability.get(a).id_number }
+  end
+
+  # type => every ability ER's own species of that type have (choices and
+  # innates, from the data, not the save's rolls)
+  def self.er_type_table
+    @er_type_table ||= begin
+      t = Hash.new { |h, k| h[k] = [] }
+      SPECIES_DATA.each do |s, e|
+        next unless GameData::Species.exists?(s)
+        sp = GameData::Species.get(s)
+        [sp.type1, sp.type2].compact.uniq.each { |ty| t[ty].concat(e[:choices] + e[:innates]) }
+      end
+      t.each_value(&:uniq!)
+      t
+    end
   end
 end
 

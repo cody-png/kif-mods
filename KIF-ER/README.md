@@ -1,6 +1,6 @@
 # KIF: Elite Redux
 
-Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.44.
+Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.45.
 
 ## What it adds
 
@@ -305,7 +305,7 @@ Copies of the same ability stack. This is on purpose.
 
 - While Innates is On, the randomizer's Pokémon data page has an extra row under Abilities: **ER abilities** (Choice / Innates / Both).
   - Choice: randomizes each Pokémon's 3 choice abilities. Innates: its 3 innates. Both: all 6.
-- It works when the randomizer's Abilities is Random, Flavour or Bound, with the randomizer's seed, ability pool and bans. An evolution family with the same types gets the same rolls.
+- It works when the randomizer's Abilities is Random, Flavour or Bound, with the randomizer's seed and bans (and No self-harm). Random draws from every ability. Flavour and Bound draw from the abilities Elite Redux gives Pokémon of the new types, so Pokémon of one type don't all share the same few. No Pokémon gets the same ability twice. An evolution family with the same types gets the same rolls.
 - The rolls are saved with the randomizer's other changes and listed in its log.
 - PIF's own ability slots never get an Elite Redux-only ability, so a randomized save still works without the mod.
 
