@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux's fear, and the abilities that cause it
-#   Mechanics follow Elite Redux 2.65 (its in-game texts and changelog; fear is
+#   Mechanics follow Elite Redux (its in-game texts and changelog; fear is
 #   newer than the public C source).
 #
 #   Fear (ER 2.1+): "traps the target for 2 turns and they take 50% more

@@ -4,7 +4,7 @@
 #   battle code is here, so it works as a choice ability and as an innate.
 #   Until then it is shown on the Summary screen but does nothing (and a
 #   choice falls back to PIF's ability).
-#   Mechanics follow Elite Redux 2.65 (its C source and in-game texts).
+#   Mechanics follow Elite Redux (its C source and in-game texts).
 #===============================================================================
 module KIFER
   # Every ER-only ability, in data file order. An ability's id number is

@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux abilities PIF doesn't have (batch H)
-#   Mechanics follow Elite Redux 2.65 (its C source and in-game texts).
+#   Mechanics follow Elite Redux (its C source and in-game texts).
 #
 #   Chloroplast     – its Weather Ball, Solar Beam/Blade, Growth, Moonlight,
 #                     Morning Sun, Synthesis and Grass/Water Pledge work as if

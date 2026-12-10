@@ -53,8 +53,7 @@ module KIFER
   # Index of the picked choice. Until the player picks one, it follows PIF's
   # own ability slot (so PIF changing the slot - Ability Capsule, fusing -
   # still counts). A pick is kept while the Pokémon stays fused / unfused.
-  def self.choice_index(pkmn)
-    list = choice_list(pkmn)
+  def self.choice_index(pkmn, list = choice_list(pkmn))
     return nil if list.empty?
     fused = pkmn.isFusion? ? true : false
     if pkmn.instance_variable_get(:@kifer_choice_fused) == fused
@@ -112,9 +111,10 @@ module KIFER
 
   # The picked choice (Symbol), coded or not
   def self.chosen_ability(pkmn)
-    idx = choice_index(pkmn)
+    list = choice_list(pkmn)   # worked out once (it runs on every ability check)
+    idx = choice_index(pkmn, list)
     return nil if idx.nil?
-    return choice_list(pkmn)[idx]
+    return list[idx]
   end
 
   def self.coded?(id)

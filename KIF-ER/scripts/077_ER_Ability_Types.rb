@@ -1,13 +1,12 @@
 #===============================================================================
-# KIF: Elite Redux – setting "Types from abilities" (2026-10-22)
-#   Elite Redux (default): Aquatic, Metallic, Phantom... add their type when
-#     the Pokemon comes in (one added type at a time, as before).
-#   PokeRogue Redux: the Pokemon simply has those types, as many as its main
-#     ability and innates give (a 3rd, 4th... type), in battle from the start
-#     and on the Summary. The entry effect then finds the type already there
-#     and does nothing. No other new effect (decided: none until players ask).
-#   Turboblaze / Teravolt add their type only with Ability versions: Elite
-#   Redux, as before. Monster Mash (a type for the foe) is unchanged.
+# KIF: Elite Redux – types from abilities (PokeRogue Redux style)
+#   Aquatic, Metallic, Phantom... give their Pokemon those types, as many as its
+#   main ability and innates give (a 3rd, 4th... type), in battle from the
+#   start and on the Summary. The entry effect then finds the type already
+#   there and does nothing. Turboblaze / Teravolt add their type only with
+#   Ability versions: Elite Redux. Monster Mash (a type for the foe) is
+#   unchanged. The old "Types from abilities" setting is gone; a saved value
+#   for it is forgotten at load.
 #===============================================================================
 module KIFER
   module AbilityTypes
@@ -25,10 +24,6 @@ module KIFER
     # Always PokeRogue Redux style: there is no setting
     def register_setting
       KIFER.forget_setting(SETTING)
-    end
-
-    def prr?
-      return KIFER.setting(SETTING, 1) != 0
     end
 
     def refresh_battler(battler)
@@ -50,9 +45,8 @@ module KIFER
       return defined?(::DiffDupes) && DiffDupes.respond_to?(:ability_on?) && DiffDupes.ability_on?(ability)
     end
 
-    # Types the abilities give, besides the base ones (PokeRogue Redux only)
+    # Types the abilities give, besides the base ones
     def extra_types(abilities, base)
-      return [] unless prr?
       return (abilities.compact.map { |a| type_of(a) }.compact - base).uniq
     end
 

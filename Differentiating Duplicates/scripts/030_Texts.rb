@@ -66,7 +66,7 @@ module DiffDupes
       :MORNINGSUN => "Restores HP. Heals more by day when there's no weather.",
       :MOONLIGHT  => "Restores HP. Heals more at night when there's no weather.",
       :SPIDERWEB  => "Traps the target. The web stays even after the user leaves.",
-      :BLOCK      => "Traps the target. It can't escape with U-turn or Baton Pass either.",
+      :BLOCK      => "Traps the target. U-turn, Baton Pass and Parting Shot can't free it either.",
       :WITHDRAW   => "Raises Defense. The user can't take critical hits that turn."
     }
 

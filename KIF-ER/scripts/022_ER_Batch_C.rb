@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux abilities PIF doesn't have (batch C)
-#   Mechanics follow Elite Redux 2.65 (its C source and in-game texts). Where
+#   Mechanics follow Elite Redux (its C source and in-game texts). Where
 #   the public C source is older than 2.65 and its own description differs
 #   from the 2.65 text, the 2.65 text is followed (noted on the ability).
 #
@@ -175,9 +175,6 @@ class PokeBattle_Battler
     return true
   end
 
-  #-----------------------------------------------------------------------------
-  # Imposing Wings – counts as Levitate
-  #-----------------------------------------------------------------------------
   #-----------------------------------------------------------------------------
   # Grappler – its trapping moves take 1/6 max HP a turn (marked below)
   #-----------------------------------------------------------------------------
@@ -507,7 +504,7 @@ BattleHandlers::PriorityChangeAbility.add(:CUTTHROAT,
 )
 
 #-------------------------------------------------------------------------------
-# Imposing Wings – air moves x1.3, Flying moves x1.25 (Levitate part above)
+# Imposing Wings – air moves x1.3, Flying moves x1.25 (it counts as Levitate: below)
 #-------------------------------------------------------------------------------
 BattleHandlers::DamageCalcUserAbility.add(:IMPOSINGWINGS,
   proc { |ability, user, target, move, mults, baseDmg, type|

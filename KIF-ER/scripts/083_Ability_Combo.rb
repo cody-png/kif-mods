@@ -9,6 +9,45 @@
 #   whatever isn't listed was not worked out.
 #===============================================================================
 module KIFER
+  # The throwaway battles draw their random numbers from their own generator,
+  # so looking at a set never moves the game's (or a running battle's) rolls
+  @probe_rng = nil
+  def self.probe_rng; return @probe_rng; end
+
+  # Kernel#rand's answers from the own generator (rand(0) is a float, a
+  # negative limit counts as positive)
+  def self.rng_rand(x)
+    return @probe_rng.rand if x.nil? || x == 0
+    return @probe_rng.rand(x.abs) if x.is_a?(Numeric)
+    return @probe_rng.rand(x)
+  end
+
+  def self.keep_rng
+    return yield if @probe_rng
+    begin
+      @probe_rng = Random.new(0)
+      return yield
+    ensure
+      @probe_rng = nil
+    end
+  end
+end
+
+# the game's rand goes through Kernel.rand to Kernel.oldRand (002_RubyUtilities)
+class << Kernel
+  KIFER_RAND = method_defined?(:oldRand) ? :oldRand : :rand
+  alias_method :kifer_rand, KIFER_RAND unless method_defined?(:kifer_rand)
+  define_method(KIFER_RAND) { |*a| KIFER.probe_rng ? KIFER.rng_rand(a[0]) : kifer_rand(*a) }
+end
+
+class << Random
+  alias kifer_rand rand unless method_defined?(:kifer_rand)
+  def rand(*a)
+    return KIFER.probe_rng ? KIFER.rng_rand(a[0]) : kifer_rand(*a)
+  end
+end
+
+module KIFER
   module Combo
     TYPES = [:NORMAL, :FIRE, :WATER, :ELECTRIC, :GRASS, :ICE, :FIGHTING, :POISON, :GROUND,
              :FLYING, :PSYCHIC, :BUG, :ROCK, :GHOST, :DRAGON, :DARK, :STEEL, :FAIRY].freeze
@@ -63,7 +102,7 @@ module KIFER
         key = [Marshal.dump(pkmn), chosen, innates, ability_id, settings]
         return @cache[key] if @cache[key]
         @cache.clear if @cache.length >= CACHE_SIZE
-        return @cache[key] = build(pkmn, chosen, innates, ability_id)
+        return @cache[key] = KIFER.keep_rng { build(pkmn, chosen, innates, ability_id) }
       rescue StandardError => e
         KIFER.log("With this set failed: #{e.class}: #{e.message}")
         return [["With this set", "Not worked out."]]
@@ -654,7 +693,7 @@ module KIFER
       end
 
       def adds_type?(id)
-        return defined?(KIFER::AbilityTypes) && KIFER::AbilityTypes.prr? && !KIFER::AbilityTypes.type_of(id).nil?
+        return defined?(KIFER::AbilityTypes) && !KIFER::AbilityTypes.type_of(id).nil?
       end
 
       def notes_for(id, set, copies)

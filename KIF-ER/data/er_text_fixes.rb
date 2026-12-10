@@ -27,13 +27,16 @@ module KIFER
     },
     :AQUATIC => {
       :short => "Has the Water type, in and out of battle.",
-      :full => "Gives the user the Water type on top of its own types. It has this type all the time, in and out of battle, and keeps it in battle even if it loses the ability."
+      :full => "Adds the Water type to the user's types, in and out of battle, even if it loses the ability."
     },
     :ARCANEFORCE => {
       :short => "All moves gain STAB. Ups super effective damage by 10%."
     },
     :ARENATRAP => {
       :full => "Prevents grounded foes that are not Ghost-type from switching out. Pokemon holding Shed Shell or using a pivot move such as Flip Turn can escape. Activates during the next turn if the user switches in mid battle."
+    },
+    :AURORABEAM => {
+      :desc => "A rainbow-colored beam. Lowers the target's Attack. Mega Launcher boost."
     },
     :ARMTHRUST => {
       :desc => "Straight-arm punches that hit two to five times. High crit ratio."
@@ -179,7 +182,7 @@ module KIFER
     },
     :DRAGONFLY => {
       :short => "Has the Dragon type. Avoids Ground attacks.",
-      :full => "Gives the user the Dragon type on top of its own types. It has this type all the time, in and out of battle, and keeps it in battle even if it loses the ability. Also gives the user immunity to Ground-type attacks and field effects that require you to be grounded."
+      :full => "Adds the Dragon type to the user's types, in and out of battle, even if it loses the ability. Also gives the user immunity to Ground-type attacks and field effects that require you to be grounded."
     },
     :DRAGONTAIL => {
       :desc => "The foe is thrown, dragging out another Pokemon. Weaker wild Pokemon flee."
@@ -291,14 +294,14 @@ module KIFER
     },
     :GROUNDED => {
       :short => "Has the Ground type, in and out of battle.",
-      :full => "Gives the user the Ground type on top of its own types. It has this type all the time, in and out of battle, and keeps it in battle even if it loses the ability."
+      :full => "Adds the Ground type to the user's types, in and out of battle, even if it loses the ability."
     },
     :GUST => {
       :desc => "A gust of wind whipped up by wings. +1 priority. Air-based."
     },
     :HALFDRAKE => {
       :short => "Has the Dragon type, in and out of battle.",
-      :full => "Gives the user the Dragon type on top of its own types. It has this type all the time, in and out of battle, and keeps it in battle even if it loses the ability."
+      :full => "Adds the Dragon type to the user's types, in and out of battle, even if it loses the ability."
     },
     :HEATSINK => {
       :full => "Draws in Fire-type moves and gains immunity to them. Additionally, Fire-type moves boost the highest attacking stat of the user by one stage."
@@ -375,10 +378,10 @@ module KIFER
     },
     :METALLIC => {
       :short => "Has the Steel type, in and out of battle.",
-      :full => "Gives the user the Steel type on top of its own types. It has this type all the time, in and out of battle, and keeps it in battle even if it loses the ability."
+      :full => "Adds the Steel type to the user's types, in and out of battle, even if it loses the ability."
     },
     :METALLICJAWS => {
-      :full => "Gives the user the Steel type on top of its own types. It has this type all the time, in and out of battle, and keeps it in battle even if it loses the ability. Causes all biting moves to hit twice. First hit deals 100% damage, second hit deals 40%. Each hit rolls secondary effects independently (except flinch)."
+      :full => "Adds the Steel type to the user's types, in and out of battle, even if it loses the ability. Causes all biting moves to hit twice. First hit deals 100% damage, second hit deals 40%. Each hit rolls secondary effects independently (except flinch)."
     },
     :MIGHTYHORN => {
       :short => "Boosts the power of horn and drill-based moves by 1.3x."
@@ -439,7 +442,7 @@ module KIFER
       :desc => "The user absorbs 75% of the damage inflicted. Air-based."
     },
     :OMINOUSSHROUD => {
-      :full => "Phantom: Gives the user the Ghost type on top of its own types. It has this type all the time, in and out of battle, and keeps it in battle even if it loses the ability.
+      :full => "Phantom: Adds the Ghost type to the user's types, in and out of battle, even if it loses the ability.
 
 Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative with other damage reduction sources."
     },
@@ -458,7 +461,7 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
     },
     :PHANTOM => {
       :short => "Has the Ghost type, in and out of battle.",
-      :full => "Gives the user the Ghost type on top of its own types. It has this type all the time, in and out of battle, and keeps it in battle even if it loses the ability."
+      :full => "Adds the Ghost type to the user's types, in and out of battle, even if it loses the ability."
     },
     :PHOTONGEYSER => {
       :desc => "Hits all nearby, even allies. Uses best Atk. Ignores Abilities. Mega Launcher boost."
@@ -695,7 +698,7 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
       :full => "Uses Wish on entry. On the following turn, the Pokemon in that spot recovers HP equal to half of the Wishmaker's max HP. Activates 3 times per battle."
     },
     :WITCHBROOM => {
-      :full => "Hyper Aggressive: Makes all attacks hit twice in succession. The first hit deals 100%, while the second hit deals 25%. Each hit rolls secondary effects independently (except flinch).\n\nHover: Gives the user the Psychic type on top of its own types. It has this type all the time, in and out of battle, and keeps it in battle even if it loses the ability. The user is immune to Ground-type moves and other ground effects such as Spikes and terrains."
+      :full => "Hyper Aggressive: Makes all attacks hit twice in succession. The first hit deals 100%, while the second hit deals 25%. Each hit rolls secondary effects independently (except flinch).\n\nHover: Adds the Psychic type to the user's types, in and out of battle, even if it loses the ability. The user is immune to Ground-type moves and other ground effects such as Spikes and terrains."
     },
     :WONDERSCALE => {
       :full => "At the end of each turn, there's a 30% chance for the user to cure status conditions afflicted on them. Immune to all damage boosting ability effects from opponents, other than Parental Bond, Familia Bond and Multi-Headed."
@@ -720,4 +723,14 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
       entry[key] = value if entry
     end
   end
+
+  # One spelling (the game's own) and a full stop at the end of every text
+  # (er-config leaves many off)
+  tidy = lambda do |t|
+    next t unless t.is_a?(String)
+    t = t.gsub(/\bPokemon\b/, "Pokémon")
+    t =~ /[.!?)"]\z/ || t.empty? ? t : t + "."
+  end
+  [MOVES, ER_ONLY_MOVES].each { |h| h.each_value { |m| m[:desc] = tidy.call(m[:desc]) if m[:desc] } }
+  ABILITY_TEXT.each_value { |a| [:short, :full].each { |k| a[k] = tidy.call(a[k]) if a[k] } }
 end

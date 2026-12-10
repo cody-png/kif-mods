@@ -110,8 +110,8 @@ end
 class Pokemon
   class Move
     # The game's own initialize, kept once. `alias ... unless method_defined?`
-    # can't see a private method like initialize, so a second load (Kirin,
-    # Ezalie's report) aliased this wrapper to itself: endless recursion.
+    # can't see a private method like initialize, so a second load
+    # aliased this wrapper to itself: endless recursion.
     KIFER::NewMoves.const_set(:MOVE_INIT, instance_method(:initialize)) unless KIFER::NewMoves.const_defined?(:MOVE_INIT, false)
     def initialize(move_id)
       er = KIFER::NewMoves.er_id(move_id)

@@ -97,8 +97,6 @@ module KIFER
       inns = []
     end
     return handlers.send(orig, ability, *args) if !owner || inns.empty?
-    # PIF's Illusion check on Mega Evolution calls the on-hit trigger with no
-    # attacker and no move: the innates' on-hit effects don't apply then
     # PIF's Mega Evolution calls this with no user or move, for Illusion only
     # (the battler may have Illusion as an innate): only Illusion's handler runs
     return handlers.send(orig, :ILLUSION, *args) if orig == :kifer_triggerTargetAbilityOnHit && (args[0].nil? || args[2].nil?)

@@ -1,10 +1,10 @@
 # KIF: Elite Redux
 
-Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.45.
+Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.46.
 
 ## What it adds
 
-- **Innates:** every Pokémon has 3 extra abilities that are always on, next to its normal ability. Your Pokémon, trainers' Pokémon and wild Pokémon all have them.
+- **Innates:** every Pokémon has 3 extra abilities that are always on, next to its normal ability. Your Pokémon, trainers' Pokémon and wild Pokémon all have them (eggs and triple fusions don't).
 - **Choice abilities:** a Pokémon's ability is one of the 3 Elite Redux gives its species. A fusion chooses from 6 (head's 3 and body's 3).
 - **Abilities tab:** a new Summary tab to read every ability's full text and to change the ability and a fusion's innates for free, whenever you're not in a battle.
 - **One ability screen:** the Summary, the Ability Capsules and fusing all open the same screen, which also shows what an ability does "With this set".
@@ -16,7 +16,7 @@ Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KI
 - **Item changes:** Elite Redux's changes to items PIF has (boost items, pinch berries, weather turns, potions, prices).
 - **Types from abilities:** abilities like Aquatic give the Pokémon their type as well.
 - The trainers' battle AI understands innates, the new abilities and the new effects.
-- KIF's Battle Info screen lists every Pokémon's innates.
+- KIF's Battle Info screen lists every Pokémon's innates. A foe's innates follow the Foe Info option: with As seen, each one shows once the battle reveals it.
 
 ## Installing
 

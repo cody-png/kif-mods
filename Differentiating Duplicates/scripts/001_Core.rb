@@ -47,7 +47,7 @@ module DiffDupes
     return false
   end
 
-  # Moves Elite Redux changes too; KIF-ER codes them its way (KIF-ER chat, 2026-10-18)
+  # Moves Elite Redux changes too; KIF-ER codes them its way
   KIFER_MOVE_CONFLICTS = [:DETECT, :MEDITATE, :SHARPEN, :SOFTBOILED, :MILKDRINK]
 
   # KIF: Elite Redux's "Moves" setting is on (0.5.0+)

@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux abilities PIF doesn't have (batch F)
-#   Mechanics follow Elite Redux 2.65 (its C source, then its in-game texts).
+#   Mechanics follow Elite Redux (its C source, then its in-game texts).
 #   Where the public C source is older than 2.65 and its numbers differ, the
 #   2.65 text's numbers are used.
 #

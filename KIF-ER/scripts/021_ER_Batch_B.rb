@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux abilities, batch B
-#   Mechanics follow Elite Redux 2.65 (its C source first, then its in-game
+#   Mechanics follow Elite Redux (its C source first, then its in-game
 #   texts where the source doesn't have the ability).
 #
 #   Soul Eater       – a KO with its attack heals 1/4 of its max HP
@@ -374,6 +374,8 @@ class PokeBattle_Battler
     target_data = move.pbTarget(user)
     return targets if !target_data.can_target_one_foe? || targets.length != 1
     return targets if KIFER::BatchB.target_forced?(@battle, user)
+    # sorting every battler for each move is wasted without an Ice Dew holder
+    return targets unless @battle.battlers.any? { |b| b && !b.fainted? && b.hasActiveAbility?(:ICEDEW) }
     priority = @battle.pbPriority(true)
     nearOnly = !target_data.can_choose_distant_target?
     return pbChangeTargetByAbility(:ICEDEW, :ICE, move, user, targets, priority, nearOnly)

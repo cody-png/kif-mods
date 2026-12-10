@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux abilities that each need something of their own
-#   Mechanics follow Elite Redux 2.65 (its C source first, then its in-game
+#   Mechanics follow Elite Redux (its C source first, then its in-game
 #   texts where the public source doesn't have the ability).
 #
 #   Poseidon's Dominion – on entry: uses Whirlpool (ER's 50 power) on a foe

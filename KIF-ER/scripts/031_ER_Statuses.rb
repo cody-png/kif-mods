@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux statuses: frostbite and bleeding, and the abilities
-# that need them. Mechanics follow Elite Redux 2.65 (its C source first, then
+# that need them. Mechanics follow Elite Redux (its C source first, then
 # its in-game texts and wiki where the public source has nothing).
 #
 # Frostbite (ER's STATUS1_FROSTBITE, from Legends: Arceus)

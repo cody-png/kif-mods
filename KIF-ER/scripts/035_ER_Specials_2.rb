@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux abilities that each need something special (set 2)
-#   Mechanics follow Elite Redux 2.65 (its C source, then its in-game texts).
+#   Mechanics follow Elite Redux (its C source, then its in-game texts).
 #
 #   Prim and Proper  – Wonder Skin: foes' abilities can't boost their damage
 #                      against it (Parental Bond and Multi-Headed still work).

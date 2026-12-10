@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux abilities PIF doesn't have (batch E)
-#   Mechanics follow Elite Redux 2.65 (its C source and in-game texts).
+#   Mechanics follow Elite Redux (its C source and in-game texts).
 #
 #   Multi-Headed   – 2-headed: 2 hits (2nd 25%); 3-headed: 3 hits (2nd 20%,
 #                    3rd 15%). Head count from ER's species list (a fusion
@@ -320,13 +320,7 @@ BattleHandlers::DamageCalcTargetAbility.add(:FAEHUNTER,
   }
 )
 
-BattleHandlers::DamageCalcTargetAbility.add(:PERMAFROST,
-  proc { |ability, user, target, move, mults, baseDmg, type|
-    if Effectiveness.super_effective?(move.pbCalcTypeMod(type, user, target))
-      mults[:final_damage_multiplier] *= 0.65
-    end
-  }
-)
+BattleHandlers::DamageCalcTargetAbility.copy(:THICKSKIN, :PERMAFROST)   # same cut (Thick Skin, 023)
 
 # Readied Action – its turn count is 1 (or 0) until its first turn ends
 BattleHandlers::DamageCalcUserAbility.add(:READIEDACTION,

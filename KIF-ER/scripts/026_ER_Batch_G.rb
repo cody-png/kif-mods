@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux abilities PIF doesn't have (batch G)
-#   Mechanics follow Elite Redux 2.65 (its C source and in-game texts). Where
+#   Mechanics follow Elite Redux (its C source and in-game texts). Where
 #   the 2.65 text describes a newer version than the source, the text is used.
 #
 #   Violent Rush     – on its first turn: Speed x1.5 and Attack x1.2

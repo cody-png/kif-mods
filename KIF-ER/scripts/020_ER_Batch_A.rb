@@ -1,6 +1,6 @@
 #===============================================================================
 # KIF: Elite Redux – Elite Redux abilities, batch A
-#   Mechanics follow Elite Redux 2.65 (its C source and in-game texts). Where
+#   Mechanics follow Elite Redux (its C source and in-game texts). Where
 #   the public C source is older than 2.65 and differs from the 2.65 text, the
 #   2.65 text is followed (noted on the ability).
 #

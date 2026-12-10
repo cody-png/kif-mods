@@ -397,12 +397,12 @@ class PokeBattle_Battle
     shown = KIFER::AbilitySites.splash_innate(battler)
     return kifer_as_pbShowAbilitySplash(battler, *args) if !shown
     key = battler.pokemon.object_id
-    known = @cody_known_abilities
+    known = @kif_known_abilities || @cody_known_abilities   # older KIF uses the old name
     had = known.is_a?(Hash) && known.key?(key)
     old = had ? known[key] : nil
     ret = kifer_as_pbShowAbilitySplash(battler, *args)
     begin
-      known = @cody_known_abilities
+      known = @kif_known_abilities || @cody_known_abilities
       if known.is_a?(Hash)
         if had
           known[key] = old
