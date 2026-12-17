@@ -14,6 +14,7 @@
 #                      become ER's Unown Revelation (Atk 138, Def 133, Sp. Atk
 #                      138, Sp. Def 133, Speed 30). Max HP, type, sprite and
 #                      innates stay as they are. Any other Pokemon: nothing.
+#                      In battle, Summary Skills shows the form's stats and BST.
 #   Neutralizing Gas – while it is on the field, every ability and innate of
 #                      every Pokemon (its own too) is off, except ones that
 #                      can't be stopped (Schooling, Disguise, Zen Mode...)
@@ -163,8 +164,7 @@ module KIFER
       return s
     end
 
-    # The Pokemon's stats in Revelation form, or nil if it has no Unown half
-    def self.revelation_stats(pkmn)
+    def self.revelation_copy(pkmn)
       sp = pkmn.species_data
       if sp.is_a?(GameData::FusedSpecies)
         head = sp.head_pokemon
@@ -182,12 +182,49 @@ module KIFER
       # Worked out on a copy, so the Pokemon itself never changes
       tmp = pkmn.clone
       tmp.define_singleton_method(:species_data) { fake }
+      return tmp
+    end
+
+    def self.revelation_stats(pkmn)
+      tmp = revelation_copy(pkmn)
+      return nil unless tmp
       tmp.calc_stats
       return { :ATTACK => tmp.attack, :DEFENSE => tmp.defense, :SPECIAL_ATTACK => tmp.spatk,
                :SPECIAL_DEFENSE => tmp.spdef, :SPEED => tmp.speed }
     rescue StandardError => e
       KIFER.log("Revelation stats failed: #{e.class}: #{e.message}")
       return nil
+    end
+
+    # Summary receives the party, but no battle. Keep the reference only
+    # while the battle's party menu is open, including nested menus.
+    def self.with_revelation_party(battle)
+      previous = @revelation_battle
+      @revelation_battle = battle
+      yield
+    ensure
+      @revelation_battle = previous
+    end
+
+    def self.revelation_summary(pkmn)
+      return nil unless @revelation_battle
+      b = @revelation_battle.battlers.find { |x| x && x.pokemon.equal?(pkmn) }
+      return nil unless b && b.kifer_sp1_revelation? && !b.fainted? && !b.effects[PBEffects::Transform]
+      form = revelation_copy(pkmn)
+      return nil unless form
+      shown = pkmn.dup
+      [:attack, :defense, :spatk, :spdef, :speed].each do |stat|
+        shown.define_singleton_method(stat) { b.public_send(stat) }
+      end
+      # Use the same fusion rules as calc_stats. A self-fusion's boost
+      # can change with its BST, so keep the original HP column explicitly.
+      [:baseStats, :kif_effective_base_stats].each do |reader|
+        next unless form.respond_to?(reader)
+        shown.define_singleton_method(reader) do
+          form.public_send(reader).merge(:HP => pkmn.public_send(reader)[:HP])
+        end
+      end
+      return shown
     end
 
     def self.revelation_check(battler, ability)
@@ -306,6 +343,33 @@ BattleHandlers::StatusCureAbility.copy(:OWNTEMPO, :DISCIPLINE)
 #===============================================================================
 # Game method hooks
 #===============================================================================
+class PokeBattle_Battle
+  alias kifer_sp1_party_screen pbPartyScreen unless method_defined?(:kifer_sp1_party_screen)
+  def pbPartyScreen(*args, &block)
+    KIFER::Specials1.with_revelation_party(self) { kifer_sp1_party_screen(*args, &block) }
+  end
+end
+
+class PokemonSummary_Scene
+  alias kifer_sp1_skills drawPageThree unless method_defined?(:kifer_sp1_skills)
+  def drawPageThree
+    return kifer_sp1_skills unless @inbattle && !@contestpage
+    original = @pokemon
+    begin
+      shown = KIFER::Specials1.revelation_summary(original)
+      if shown
+        @pokemon = shown
+        return kifer_sp1_skills
+      end
+    rescue StandardError => e
+      KIFER.log("Revelation Summary failed: #{e.class}: #{e.message}")
+    ensure
+      @pokemon = original
+    end
+    kifer_sp1_skills
+  end
+end
+
 class PokeBattle_Battler
   attr_accessor :kifer_sp1_disc
 
