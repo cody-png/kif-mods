@@ -26,6 +26,31 @@ module KIFER
     return { "a2" => a2.to_s, "in" => pkmn.innates.map(&:to_s) }
   end
 
+  # A trade keeps normal picks, limited to the receiving save's choices.
+  def self.trade_picks!(pkmn, msg)
+    er = msg["er"]
+    return unless enabled? && er.is_a?(Hash) && er["in"].is_a?(Array)
+    return if pkmn.egg? || pkmn.isTripleFusion?
+    list = choice_list(pkmn)
+    first = list.index { |a| a.to_s == msg["ai"] }
+    set_choice(pkmn, first) if first
+    if dual?(pkmn)
+      main = choice_index(pkmn)
+      second = list.each_index.find { |i| i != main && list[i].to_s == er["a2"] }
+      set_choice2(pkmn, second) if second
+    elsif pkmn.isFusion? && er["a2"] == "" && !er["in"].empty?
+      pool = fusion_pool(pkmn.get_head_species.id, pkmn.get_body_species.id)
+      if er["in"].length == [3, pool.size].min
+        picks = er["in"].map { |name| pool.find { |a| a.to_s == name } }
+        if sub_multiset?(picks, pool)
+          pkmn.kifer_pick = picks   # also refreshes HP
+          return
+        end
+      end
+    end
+    refresh_hp(pkmn) if first || second
+  end
+
   # msg: the other game's Pokémon fields. Names are only looked up, never
   # interned; an ability this game doesn't have is dropped, and no more than a
   # Pokémon can have is taken (a 2nd ability and 6 innates: dual fusions only).
@@ -91,14 +116,25 @@ if defined?(::KIF::Coop::Mon)
     alias kifer_dump dump unless method_defined?(:kifer_dump)
     def dump(p, full = false)
       h = kifer_dump(p, full)
-      if full
-        begin
-          h["er"] = ::KIFER.net_dump(p)
-        rescue StandardError => e
-          ::KIFER.log("co-op: abilities not sent: #{e.class}: #{e.message}")
-        end
+      begin   # shown copies too (the other player's battle screen, foes)
+        h["er"] = ::KIFER.net_dump(p)
+      rescue StandardError => e
+        ::KIFER.log("co-op: abilities not sent: #{e.class}: #{e.message}")
       end
       return h
+    end
+
+    # A shown copy (not full: never a Pokemon to keep) shows the sender's
+    # abilities; a partner's party is pinned in read_join
+    alias kifer_load load unless method_defined?(:kifer_load)
+    def load(h, full = false, *args)
+      p = kifer_load(h, full, *args)
+      begin
+        ::KIFER.net_pin!(p, h) if p && !full
+      rescue StandardError => e
+        ::KIFER.log("co-op: shown abilities not read: #{e.class}: #{e.message}")
+      end
+      return p
     end
   end
 
@@ -135,6 +171,21 @@ if defined?(::KIF::PvP) && ::KIF::PvP.respond_to?(:read_join)
         end
       end
       return join
+    end
+  end
+end
+
+if defined?(::KIF::Trade) && ::KIF::Trade.respond_to?(:load)
+  class << ::KIF::Trade
+    alias kifer_trade_load load unless method_defined?(:kifer_trade_load)
+    def load(msg, *args)
+      pkmn = kifer_trade_load(msg, *args)
+      begin
+        ::KIFER.trade_picks!(pkmn, msg) if pkmn
+      rescue StandardError => e
+        ::KIFER.log("trade: picks not read: #{e.class}: #{e.message}")
+      end
+      return pkmn
     end
   end
 end

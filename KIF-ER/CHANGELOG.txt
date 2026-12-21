@@ -1,0 +1,11 @@
+KIF: Elite Redux changelog
+
+0.6.49
+- Fixed: a traded Pokemon keeps its chosen ability and its picked innates. Before, the receiving game rolled new ones.
+- Fixed: in a co-op battle, the joining player sees the right ability and innates for the host's Pokemon and the foes.
+
+0.6.48
+- New: in battle, the Summary of a Pokemon with Revelation shows the stats and BST of the form it changes into.
+
+0.6.47
+- Fixed: in co-op and PvP, each Pokemon brings its own choice ability and innates into the other game's battle. Before, a partner's fusion could fight with an ability it does not have.
