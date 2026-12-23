@@ -194,7 +194,7 @@ BattleHandlers::MoveBaseTypeModifierAbility.add(:SPECTRALIZE,
 BattleHandlers::DamageCalcUserAbility.add(:SPECTRALIZE,
   proc { |ability, user, target, move, mults, baseDmg, type|
     next if type != :GHOST || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 

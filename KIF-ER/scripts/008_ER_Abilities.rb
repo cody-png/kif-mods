@@ -424,14 +424,13 @@ BattleHandlers::MoveImmunityTargetAbility.add(:AERODYNAMICS,
 )
 
 #-------------------------------------------------------------------------------
-# Mystic Power – every move gets the 1.5x same-type boost (2x with
-# Adaptability); moves that already have it don't get it twice
+# Mystic Power – every move gets the same-type boost, on top of the user's own
+# (BatchF.add_stab)
 #-------------------------------------------------------------------------------
 BattleHandlers::DamageCalcUserAbility.add(:MYSTICPOWER,
   proc { |ability, user, target, move, mults, baseDmg, type|
-    next if !KIFER::BatchF.ability_stab?(user, type)
     next if defined?(PokeBattle_Confusion) && move.is_a?(PokeBattle_Confusion)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 

@@ -393,24 +393,14 @@ if defined?(KIFER::BatchH)
 end
 
 #-------------------------------------------------------------------------------
-# Wonder Skin: notes the user's handler cuts. Relic Stone: the user's own
-# damage handlers see the move's type as one of its types, so the ones that
-# add a same-type boost for a type it doesn't have (they all check that) add
-# nothing.
+# Wonder Skin: notes the user's handler cuts
 #-------------------------------------------------------------------------------
 class << BattleHandlers
   alias kifer_sp2_triggerDamageCalcUserAbility triggerDamageCalcUserAbility unless method_defined?(:kifer_sp2_triggerDamageCalcUserAbility)
   def triggerDamageCalcUserAbility(ability, user, target, move, mults, *rest)
-    type = rest[1]
-    relic = type && KIFER::Specials2.relic_on?(user)
     rec = KIFER::Specials2.h_rec
     before = (rec && rec[0].equal?(user)) ? mults.dup : nil
-    user.instance_variable_set(:@kifer_sp2_nostab, type) if relic
-    begin
-      ret = kifer_sp2_triggerDamageCalcUserAbility(ability, user, target, move, mults, *rest)
-    ensure
-      user.instance_variable_set(:@kifer_sp2_nostab, nil) if relic
-    end
+    ret = kifer_sp2_triggerDamageCalcUserAbility(ability, user, target, move, mults, *rest)
     KIFER::Specials2.note_handler(user, before, mults) if before
     return ret
   end
@@ -430,9 +420,10 @@ class PokeBattle_Move
 
   def kifer_sp2_mults(user, target, numTargets, type, baseDmg, multipliers)
     kifer_sp2_pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
-    # Relic Stone: no same-type boost from its types (the game's own boost)
-    if type && user.pbHasType?(type) && KIFER::Specials2.relic_on?(user)
-      multipliers[:final_damage_multiplier] /= KIFER::AIInnates.has?(user, :ADAPTABILITY) ? 2 : 1.5
+    # Relic Stone: no same-type boost from its types (add_stab skips abilities')
+    own = KIFER::BatchF.own_stabs(user, type)
+    if own > 0 && KIFER::Specials2.relic_on?(user)
+      multipliers[:final_damage_multiplier] /= KIFER::BatchF.stab_total(own, KIFER::BatchF.stab_mult(user))
     end
     # ER's infatuation: half Attack / Sp. Atk against the one it loves
     if KIFER::Specials2.er_love_with?(user, target)
@@ -499,16 +490,6 @@ class << PokeBattle_Move
 end
 
 class PokeBattle_Battler
-  #-----------------------------------------------------------------------------
-  # Relic Stone – see the damage handler hook above
-  #-----------------------------------------------------------------------------
-  alias kifer_sp2_pbHasType? pbHasType? unless method_defined?(:kifer_sp2_pbHasType?)
-  def pbHasType?(type)
-    t = @kifer_sp2_nostab
-    return true if t && type == t
-    return kifer_sp2_pbHasType?(type)
-  end
-
   #-----------------------------------------------------------------------------
   # ER's infatuation and spores end on switching out
   #-----------------------------------------------------------------------------

@@ -420,8 +420,8 @@ BattleHandlers::DamageCalcUserAbility.add(:CHESTNUTAXE,
 #-------------------------------------------------------------------------------
 KIFER::BatchI::EXTRA[[:DamageCalcUserAbility, :ACIDICSLIME]] =
   proc { |ability, user, target, move, mults, baseDmg, type|
-    next if type != :POISON || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    next if type != :POISON
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 
 #-------------------------------------------------------------------------------

@@ -542,7 +542,7 @@ BattleHandlers::MoveBaseTypeModifierAbility.add(:EMANATE,
 BattleHandlers::DamageCalcUserAbility.add(:EMANATE,
   proc { |ability, user, target, move, mults, baseDmg, type|
     next if type != :PSYCHIC || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 
@@ -673,8 +673,8 @@ BattleHandlers::AbilityOnSwitchIn.add(:SUPPRESS,
 #-------------------------------------------------------------------------------
 BattleHandlers::DamageCalcUserAbility.add(:AMPHIBIOUS,
   proc { |ability, user, target, move, mults, baseDmg, type|
-    next if type != :WATER || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    next if type != :WATER
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 

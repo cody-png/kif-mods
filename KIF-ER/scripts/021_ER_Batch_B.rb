@@ -70,14 +70,15 @@ module KIFER
       return false
     end
 
-    # -ate abilities: the one that changed the move's type (only that one's
-    # power boost applies; another -ate as an innate would see powerBoost too)
+    # -ate abilities: those that changed the move's type (only their power
+    # boosts apply; another -ate as an innate would see powerBoost too). Two
+    # can both change it (085)
     ATE_ABILITIES = [:AERILATE, :PIXILATE, :REFRIGERATE, :GALVANIZE]
 
     def self.ate_boost?(move, ability)
       return false if !move.powerBoost
       by = move.instance_variable_get(:@kifer_b_ate)
-      return by.nil? || by == KIFER.ability_id(ability)
+      return by.nil? || by.include?(KIFER.ability_id(ability))
     end
 
     def self.mimicry_update_all(battle)
@@ -129,7 +130,7 @@ BattleHandlers::DamageCalcTargetAbility.add(:FOSSILIZED,
   BattleHandlers::DamageCalcUserAbility.add(abil,
     proc { |ability, user, target, move, mults, baseDmg, type|
       next if type != newType || !KIFER::BatchF.ability_stab?(user, type)
-      mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+      KIFER::BatchF.add_stab(user, type, mults)
     }
   )
 end
@@ -151,7 +152,7 @@ module KIFER
   end
 end
 
-# Marks which -ate ability changed the move, so another one's x1.2 (PIF's
+# Marks which -ate abilities changed the move, so another one's x1.2 (PIF's
 # Aerilate and co., which only look at powerBoost) doesn't apply as well
 KIFER::BatchB::ATE_ABILITIES.each do |abil|
   orig = BattleHandlers::MoveBaseTypeModifierAbility[abil]
@@ -159,7 +160,9 @@ KIFER::BatchB::ATE_ABILITIES.each do |abil|
   BattleHandlers::MoveBaseTypeModifierAbility.add(abil,
     proc { |ability, user, move, type|
       ret = orig.call(ability, user, move, type)
-      move.instance_variable_set(:@kifer_b_ate, abil) if ret && ret != type && move.powerBoost
+      if ret && ret != type && move.powerBoost
+        move.instance_variable_set(:@kifer_b_ate, (move.instance_variable_get(:@kifer_b_ate) || []) | [abil])
+      end
       next ret
     }
   )

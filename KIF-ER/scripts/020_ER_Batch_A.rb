@@ -213,13 +213,12 @@ BattleHandlers::DamageCalcTargetAbility.add(:DRAGONSLAYER,
 )
 
 #-------------------------------------------------------------------------------
-# Aurora Borealis – Ice moves get STAB (x2 with Adaptability) when they don't
-# already have it
+# Aurora Borealis – Ice moves get STAB, on top of the user's own
 #-------------------------------------------------------------------------------
 BattleHandlers::DamageCalcUserAbility.add(:AURORABOREALIS,
   proc { |ability, user, target, move, mults, baseDmg, type|
-    next if type != :ICE || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    next if type != :ICE
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 

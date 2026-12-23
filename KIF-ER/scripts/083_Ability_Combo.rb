@@ -111,6 +111,7 @@ module KIFER
       # settings that change what a battle does
       def settings
         return [KIFER.enabled?, KIFER.er_versions?, KIFER.feature_on?,
+                Marshal.dump($PokemonSystem),   # every game and KIF option (Bug and Ice buffs change the type chart)
                 # other mods' settings too
                 (KIF::ModSettings.values.to_a if defined?(KIF::ModSettings) && KIF::ModSettings.respond_to?(:values)),
                 (KIFER::Moves.applied? if defined?(KIFER::Moves)),
@@ -273,8 +274,10 @@ module KIFER
         battle.pbCalculatePriority(true)
         out = { :id => move.id, :name => move.name, :priority => battle.choices[0][4],
                 :damaging => !move.statusMove? }
-        # status, set-damage and one-hit KO moves: priority only
-        return out if move.statusMove? || move.is_a?(PokeBattle_FixedDamageMove) || move.function == "070"
+        # status, set-damage and one-hit KO moves: priority (and type) only
+        return out if move.statusMove? || move.function == "070"
+        return out.merge(:type => move.pbCalcType(user)) if move.is_a?(PokeBattle_FixedDamageMove) || move.function == "KERB16"
+        foe.effects[PBEffects::SkyDrop] = user.index if move.is_a?(PokeBattle_Move_0CE)   # already in the air
         rec = {}
         move.instance_variable_set(:@pp, -1)   # no PP use
         watch(move, foe, rec, force_crit)
@@ -401,7 +404,11 @@ module KIFER
             add.call("Damage dealt", hit.last ? "can now hit" : "does not hit")
             next
           end
-          next if !hit[0]
+          type = m.map { |x| x[:type] }.uniq.length > 1 ? "now " + GameData::Type.get(m.last[:type]).name : nil
+          if !hit[0]
+            add.call("Move type", type)
+            next
+          end
           varies = m.any? { |x| x[:hits][0] != x[:hits][1] }
           # random number of hits: one hit's damage, the count is listed apart
           each = m.map { |x| varies ? x[:hits_each][0] : x[:hits_each].sum }
@@ -421,9 +428,7 @@ module KIFER
             v = m.map { |x| x[k] || 0 }
             add.call(head, step_text(v) { |n| "#{n.round}%" })
           end
-          if m.map { |x| x[:type] }.uniq.length > 1
-            add.call("Move type", "now " + GameData::Type.get(m.last[:type]).name)
-          end
+          add.call("Move type", type)
           [["uses", :atk_stat], ["hits", :def_stat]].each do |verb, k|
             v = m.map { |x| x[k] }
             add.call("Stats used", "#{verb} #{v.last}") if v.all? && v.uniq.length > 1

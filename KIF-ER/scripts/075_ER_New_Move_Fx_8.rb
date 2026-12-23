@@ -192,11 +192,19 @@ end
 
 class PokeBattle_Move_KERE09 < PokeBattle_Move   # Population Bomb
   def multiHitMove?; return true; end
-  def pbNumHits(user, targets); return 10; end
   def successCheckPerHit?; return @kifer_per_hit; end
 
+  def pbNumHits(user, targets)
+    return loaded_dice?(user) ? 4 + @battle.pbRandom(7) : 10
+  end
+
+  # KIF's Loaded Dice: 4 to 10 hits on one accuracy check
+  def loaded_dice?(user)
+    return defined?(KIF::HeldItems) && KIF::HeldItems.dice?(user, self) ? true : false
+  end
+
   def pbOnStartUse(user, targets)
-    @kifer_per_hit = !user.hasActiveAbility?(:SKILLLINK)
+    @kifer_per_hit = !user.hasActiveAbility?(:SKILLLINK) && !loaded_dice?(user)
   end
 end
 

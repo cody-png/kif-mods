@@ -138,8 +138,13 @@ module KIFER
     #---------------------------------------------------------------------------
     # Creeping Thorns on entry; :switched when the Pokemon left because of it
     #---------------------------------------------------------------------------
+    # KIF's Heavy-Duty Boots
+    def self.boots?(battler)
+      return defined?(KIF::HeldItems) && KIF::HeldItems.works?(battler, :HEAVYDUTYBOOTS) ? true : false
+    end
+
     def self.thorns_entry(battle, battler)
-      return nil if !thorns?(battler.pbOwnSide) || !battler.takesIndirectDamage?
+      return nil if !thorns?(battler.pbOwnSide) || !battler.takesIndirectDamage? || boots?(battler)
       return nil if defined?(KIFER::ERVersions) && KIFER::ERVersions.on? && battler.hasActiveAbility?(:SHIELDDUST)   # ER: immune to entry hazards
       t = battler.pbTypes(true)
       eff = Effectiveness.calculate(:GRASS, t[0], t[1], t[2])

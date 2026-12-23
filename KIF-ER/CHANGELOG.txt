@@ -1,5 +1,13 @@
 KIF: Elite Redux changelog
 
+0.6.50
+- Changed: same-type bonuses add up instead of multiplying: x1.5, x2, x2.5, x3, x3.5 and x4 for one to six.
+- Changed: Moon Spirit, Mystic Power, Arcane Force, Lunar Eclipse, Aurora Borealis, Amphibious and Acidic Slime also give their bonus on a type the Pokemon already has.
+- New: two abilities that change Normal moves, such as Intoxicate and Draconize, give the move both types. Before, only the first one counted.
+- New: KIF's Heavy-Duty Boots stop Caltrops and Creeping Thorns, and Loaded Dice works on Population Bomb.
+- Fixed: "With this set" gives numbers for Seismic Toss, Sky Drop and other moves with set damage, and updates when a setting changes.
+- Fixed: the battle AI no longer picks Astonish after the first turn.
+
 0.6.49
 - Fixed: a traded Pokemon keeps its chosen ability and its picked innates. Before, the receiving game rolled new ones.
 - Fixed: in a co-op battle, the joining player sees the right ability and innates for the host's Pokemon and the foes.

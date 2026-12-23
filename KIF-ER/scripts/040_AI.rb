@@ -913,6 +913,7 @@ class PokeBattle_AI
 
   def pbGetMoveScore(move, user, target, skill = 100)
     KIFER::AI.frozen_view(@battle) do
+      next 0 if move.function == "KERB02" && user.turnCount > 0   # Astonish: only works on the first turn
       ret = kifer_ai_pbGetMoveScore(move, user, target, skill)
       next KIFER::AI.adjust_score(self, ret, move, user, target)
     end

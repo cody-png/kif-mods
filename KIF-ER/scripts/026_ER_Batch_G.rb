@@ -229,7 +229,7 @@ BattleHandlers::MoveBaseTypeModifierAbility.add(:IMMOLATE,
 BattleHandlers::DamageCalcUserAbility.add(:IMMOLATE,
   proc { |ability, user, target, move, mults, baseDmg, type|
     next if type != :FIRE || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 
@@ -350,12 +350,12 @@ class PokeBattle_Move_05B < PokeBattle_Move
 end
 
 #-------------------------------------------------------------------------------
-# Moon Spirit – Fairy and Dark moves get STAB (not twice); Moonlight heals 75%
+# Moon Spirit – Fairy and Dark moves get STAB, on top of its own; Moonlight heals 75%
 #-------------------------------------------------------------------------------
 BattleHandlers::DamageCalcUserAbility.add(:MOONSPIRIT,
   proc { |ability, user, target, move, mults, baseDmg, type|
-    next if (type != :FAIRY && type != :DARK) || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    next if type != :FAIRY && type != :DARK
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 

@@ -32,7 +32,7 @@ module KIFER
 
     # a Pokemon comes in on a side with caltrops
     def caltrops_entry(battle, battler)
-      return if !caltrops?(battler.pbOwnSide) || battler.airborne?
+      return if !caltrops?(battler.pbOwnSide) || battler.airborne? || KIFER::MoveFxField.boots?(battler)
       battler.pbOwnSide.instance_variable_set(:@kifer_nm3_caltrops, false)
       battle.pbDisplay(_INTL("{1} stepped on the caltrops!", battler.pbThis))
       battler.pbBleed if KIFER.feature_on?(:bleeding) && battler.pbCanBleed?(nil, false)

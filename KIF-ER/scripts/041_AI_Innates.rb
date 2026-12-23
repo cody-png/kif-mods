@@ -402,9 +402,9 @@ module KIFER
       end
       # Relic Stone (035): no same-type boost from its types; ability boosts
       # are already cut in the handlers the AI runs
-      if type && user.pbHasType?(type) && defined?(KIFER::Specials2) &&
-         KIFER::Specials2.respond_to?(:relic_on?) && KIFER::Specials2.relic_on?(user)
-        m /= user.hasActiveAbility?(:ADAPTABILITY) ? 2 : 1.5
+      own = KIFER::BatchF.own_stabs(user, type)
+      if own > 0 && KIFER::Specials2.relic_on?(user)
+        m /= KIFER::BatchF.stab_total(own, KIFER::BatchF.stab_mult(user))
       end
       if type == :FIGHTING && user.pbHasType?(:FIGHTING) && has?(user, :FIGHTINGSPIRIT) &&
          !move.ignoresReflect? && !user.hasActiveAbility?(:INFILTRATOR)
@@ -489,6 +489,9 @@ module KIFER
     def er_versions_mult(move, user, target, type)
       mults = { :base_damage_multiplier => 1.0, :attack_multiplier => 1.0,
                 :defense_multiplier => 1.0, :final_damage_multiplier => 1.0 }
+      if KIFER::ERVersions.ate_stabs(user, type) > 0   # it goes on top of the handlers' ones
+        mults.instance_variable_set(:@kifer_stabs, KIFER::BatchF.ability_stabs(move, user, target, type, false))
+      end
       KIFER::ERVersions.extra_multipliers(move, user, target, type, mults)
       r = mults[:final_damage_multiplier]
       r /= 1.2 if ATE.include?(user.ability_id) && user.abilityActive? && move.type == :NORMAL && type && type != :NORMAL
@@ -625,7 +628,9 @@ class PokeBattle_AI
     def kif_ai_user_damage_ability(user, target, move, type, typeMod, mults, baseDmg)
       kifer_aii_kif_ai_user_damage_ability(user, target, move, type, typeMod, mults, baseDmg)
       return if !KIFER::AIInnates::KIF_USER_OWN.include?(user.ability_id)
-      KIFER::AIInnates.run_innates(:triggerDamageCalcUserAbility, user, [user, target, move, mults, baseDmg, type])
+      run = proc { |m| KIFER::AIInnates.run_innates(:triggerDamageCalcUserAbility, user, [user, target, move, m, baseDmg, type]) }
+      # the innates' own loop doesn't pass Fort Knox's check
+      KIFER::BatchH.fort_knox?(user, target) ? KIFER::BatchH.no_boosts(mults, &run) : run.call(mults)
     end
   end
 

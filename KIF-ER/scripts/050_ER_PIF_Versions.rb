@@ -532,20 +532,28 @@ module KIFER
       end
     end
 
-    # Extra damage multipliers that must not stack per copy (STAB, burn)
+    # -ate abilities and Steelworker: how many STABs they give this type, one a
+    # copy (Atomic Burst has Galvanize in it)
+    def self.ate_stabs(user, type)
+      return 0 if !KIFER::BatchF.ability_stab?(user, type)
+      ids = [user.ability_id] + user.active_innates
+      return ATE_TYPES.sum do |ab, t|
+        next 0 if t != type || !user.hasActiveAbility?(ab)
+        all = [ab] + Array(KIFER.wholes_of(ab))
+        next [ids.count { |id| all.include?(id) }, 1].max
+      end
+    end
+
+    # Extra damage multipliers outside the handlers (STAB; burn, once)
     def self.extra_multipliers(move, user, target, type, mults)
       # Heatproof / Flare Boost: no burn Attack drop
       if user.status == :BURN && move.physicalMove? && move.damageReducedByBurn? &&
          !user.hasActiveAbility?(:GUTS) && user.hasActiveAbility?([:HEATPROOF, :FLAREBOOST])
         mults[:final_damage_multiplier] *= 2
       end
-      # -ate abilities and Steelworker: STAB for their type (none with Relic
-      # Stone on the field or against Wonder Skin, as the ER ones)
-      if KIFER::BatchF.ability_stab?(user, type) &&
-         ATE_TYPES.any? { |ab, t| t == type && user.hasActiveAbility?(ab) } &&
-         !KIFER::Specials2.relic_on?(user) && !KIFER::Specials2.blocks?(user, target)
-        mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
-      end
+      # none against Wonder Skin, as the ER ones
+      return if KIFER::Specials2.blocks?(user, target)
+      ate_stabs(user, type).times { KIFER::BatchF.add_stab(user, type, mults) }
     end
 
     # Color Change: the type that takes the least from the move (first one

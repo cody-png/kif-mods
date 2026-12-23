@@ -546,7 +546,7 @@ BattleHandlers::MoveBaseTypeModifierAbility.add(:INTOXICATE,
 BattleHandlers::DamageCalcUserAbility.add(:INTOXICATE,
   proc { |ability, user, target, move, mults, baseDmg, type|
     next if type != :POISON || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 

@@ -95,10 +95,43 @@ module KIFER
       return user.hasActiveAbility?(:ADAPTABILITY) ? 2 : 1.5
     end
 
-    # STAB an ability gives for a type the user isn't (stacks with Mystic
-    # Power and the other abilities that give it)
+    # For abilities that only give STAB for a type the user isn't
     def self.ability_stab?(user, type)
       return !!type && !user.pbHasType?(type)
+    end
+
+    # Same-type bonuses add up: x1.5, x2, x2.5, x3... (+0.5 each, +1 each with
+    # Adaptability). The user's type is one, two when its typing is doubled.
+    def self.own_stabs(user, type)
+      return 0 if !type || !user.pbHasType?(type)
+      return (user.respond_to?(:kif_doubled_type) && user.kif_doubled_type == type) ? 2 : 1
+    end
+
+    def self.stab_total(count, each)
+      return 1.0 + (each - 1.0) * count
+    end
+
+    # One more STAB from an ability, on top of the user's own and the ones the
+    # abilities before it gave this hit (kept on the hash, so a copy has them)
+    def self.add_stab(user, type, mults)
+      return if !type || KIFER::Specials2.relic_on?(user)
+      own = own_stabs(user, type)
+      return if own == 0 && !ability_stab?(user, type)   # Terastal 0.1.1 says no for a former type
+      n = mults.instance_variable_get(:@kifer_stabs).to_i
+      each = stab_mult(user)
+      mults[:final_damage_multiplier] *= stab_total(own + n + 1, each) / stab_total(own + n, each)
+      mults.instance_variable_set(:@kifer_stabs, n + 1)
+    end
+
+    # How many STABs the user's abilities give this move as this type
+    def self.ability_stabs(move, user, target, type, ate = true)
+      mults = { :base_damage_multiplier => 1.0, :attack_multiplier => 1.0,
+                :defense_multiplier => 1.0, :final_damage_multiplier => 1.0 }
+      if user.abilityActive?
+        BattleHandlers.triggerDamageCalcUserAbility(user.ability, user, target, move, mults, move.baseDamage, type)
+      end
+      KIFER::ERVersions.extra_multipliers(move, user, target, type, mults) if ate && KIFER::ERVersions.on?
+      return mults.instance_variable_get(:@kifer_stabs).to_i
     end
 
     def self.dual_wield_move?(move)
@@ -254,7 +287,7 @@ BattleHandlers::MoveBaseTypeModifierAbility.add(:FIGHTINGSPIRIT,
 BattleHandlers::DamageCalcUserAbility.add(:FIGHTINGSPIRIT,
   proc { |ability, user, target, move, mults, baseDmg, type|
     next if type != :FIGHTING || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 
@@ -288,7 +321,7 @@ BattleHandlers::MoveBaseTypeModifierAbility.add(:DRACONIZE,
 BattleHandlers::DamageCalcUserAbility.add(:DRACONIZE,
   proc { |ability, user, target, move, mults, baseDmg, type|
     next if type != :DRAGON || !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 
@@ -622,8 +655,7 @@ BattleHandlers::DamageCalcUserAbility.add(:DETERMINATION,
 BattleHandlers::DamageCalcUserAbility.add(:LUNARECLIPSE,
   proc { |ability, user, target, move, mults, baseDmg, type|
     next if type != :FAIRY && type != :DARK
-    next if !KIFER::BatchF.ability_stab?(user, type)
-    mults[:final_damage_multiplier] *= KIFER::BatchF.stab_mult(user)
+    KIFER::BatchF.add_stab(user, type, mults)
   }
 )
 
