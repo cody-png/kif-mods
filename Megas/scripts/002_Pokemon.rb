@@ -219,6 +219,7 @@ class Pokemon
     return if !id
     makeUnmega if @megas_form   # a stale state (the species changed under it) gives its picks back first
     @megas_kifer_pick = MEGAS_KIFER_PICK.map { |v| instance_variable_get(v) }
+    Megas.put_picks(self, @megas_own_picks[id]) if @megas_own_picks && @megas_own_picks[id]
     @megas_form = id
     @megas_base = @species
     calc_stats
@@ -227,6 +228,12 @@ class Pokemon
   def makeUnmega
     return if !@megas_form || Megas.keeping
     Megas.swap_picks(self) if @megas_pick_saved   # loaded and not looked at yet: the picks are still swapped
+    # What was picked while Mega comes back the next time it is this Mega (a
+    # faint or the PC turns a Permanent one back). A plain Hash: saves load without the mod.
+    now = MEGAS_KIFER_PICK.map { |v| instance_variable_get(v) }
+    if now != @megas_kifer_pick || (@megas_own_picks && @megas_own_picks[@megas_form])
+      @megas_own_picks = (@megas_own_picks || {}).merge(@megas_form => now)
+    end
     remove_instance_variable(:@megas_form)
     remove_instance_variable(:@megas_base) if instance_variable_defined?(:@megas_base)
     if instance_variable_defined?(:@megas_kifer_pick)
