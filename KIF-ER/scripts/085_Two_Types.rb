@@ -66,8 +66,8 @@ module KIFER
     # Power) and each type's run
     def stab_fix(user, types, given, blocked = false)
       return 1.0 if KIFER::Specials2.relic_on?(user)
-      each = blocked ? 1.5 : KIFER::BatchF.stab_mult(user)
-      total = proc { |n| KIFER::BatchF.stab_total(n, each) }
+      adapts = blocked ? 0 : KIFER::BatchF.adapts(user)
+      total = proc { |n| KIFER::BatchF.stab_total(n, adapts) }
       own = types.map { |t| KIFER::BatchF.own_stabs(user, t) }
       any, *given = given
       counted = combine(own.zip(given).map { |a, b| total.call(a + b) }, total.call(any))

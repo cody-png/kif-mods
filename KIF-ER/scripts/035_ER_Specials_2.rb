@@ -420,11 +420,8 @@ class PokeBattle_Move
 
   def kifer_sp2_mults(user, target, numTargets, type, baseDmg, multipliers)
     kifer_sp2_pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
-    # Relic Stone: no same-type boost from its types (add_stab skips abilities')
-    own = KIFER::BatchF.own_stabs(user, type)
-    if own > 0 && KIFER::Specials2.relic_on?(user)
-      multipliers[:final_damage_multiplier] /= KIFER::BatchF.stab_total(own, KIFER::BatchF.stab_mult(user))
-    end
+    # Its types' same-type boost: every Adaptability, none with Relic Stone
+    multipliers[:final_damage_multiplier] *= KIFER::BatchF.own_fix(user, type)
     # ER's infatuation: half Attack / Sp. Atk against the one it loves
     if KIFER::Specials2.er_love_with?(user, target)
       multipliers[:attack_multiplier] *= 0.5

@@ -1,5 +1,8 @@
 KIF: Elite Redux changelog
 
+0.6.51
+- Changed: each Adaptability adds x0.5 to the same-type bonus, a second one too: x2 with one, x2.5 with two. A doubled type starts x0.5 higher.
+
 0.6.50
 - Changed: same-type bonuses add up instead of multiplying: x1.5, x2, x2.5, x3, x3.5 and x4 for one to six.
 - Changed: Moon Spirit, Mystic Power, Arcane Force, Lunar Eclipse, Aurora Borealis, Amphibious and Acidic Slime also give their bonus on a type the Pokemon already has.

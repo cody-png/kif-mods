@@ -400,12 +400,9 @@ module KIFER
           m *= 3
         end
       end
-      # Relic Stone (035): no same-type boost from its types; ability boosts
-      # are already cut in the handlers the AI runs
-      own = KIFER::BatchF.own_stabs(user, type)
-      if own > 0 && KIFER::Specials2.relic_on?(user)
-        m /= KIFER::BatchF.stab_total(own, KIFER::BatchF.stab_mult(user))
-      end
+      # Its types' same-type boost, as in 035; the abilities' are in the
+      # handlers the AI runs
+      m *= KIFER::BatchF.own_fix(user, type)
       if type == :FIGHTING && user.pbHasType?(:FIGHTING) && has?(user, :FIGHTINGSPIRIT) &&
          !move.ignoresReflect? && !user.hasActiveAbility?(:INFILTRATOR)
         side = target.pbOwnSide.effects

@@ -91,8 +91,11 @@ module KIFER
       return (battler.attack > battler.spatk) ? :ATTACK : :SPECIAL_ATTACK
     end
 
-    def self.stab_mult(user)
-      return user.hasActiveAbility?(:ADAPTABILITY) ? 2 : 1.5
+    # Copies of Adaptability (Waterborne has it too)
+    def self.adapts(user)
+      return 0 if !user.hasActiveAbility?(:ADAPTABILITY)
+      n = [:ADAPTABILITY, *KIFER.wholes_of(:ADAPTABILITY)].sum { |id| KIFER::BatchI.copies(user, id) }
+      return [n, 1].max
     end
 
     # For abilities that only give STAB for a type the user isn't
@@ -100,15 +103,27 @@ module KIFER
       return !!type && !user.pbHasType?(type)
     end
 
-    # Same-type bonuses add up: x1.5, x2, x2.5, x3... (+0.5 each, +1 each with
-    # Adaptability). The user's type is one, two when its typing is doubled.
+    # Same-type bonuses add up, 0.5 for each: x1.5, x2, x2.5, x3... The user's
+    # type is one, two when its typing is doubled. Each Adaptability is one more
+    # when there is a bonus to raise.
     def self.own_stabs(user, type)
       return 0 if !type || !user.pbHasType?(type)
       return (user.respond_to?(:kif_doubled_type) && user.kif_doubled_type == type) ? 2 : 1
     end
 
-    def self.stab_total(count, each)
-      return 1.0 + (each - 1.0) * count
+    def self.stab_total(count, adapts)
+      return count > 0 ? 1.0 + 0.5 * (count + adapts) : 1.0
+    end
+
+    # The game's own code gives the user's type, doubled or not, and one
+    # Adaptability: what makes that the total above (nothing with Relic Stone)
+    def self.own_fix(user, type)
+      own = own_stabs(user, type)
+      return 1.0 if own == 0
+      n = adapts(user)
+      game = n > 0 ? 2.0 : 1.5
+      game *= KIF::FusionBuilder.stab_boost(user) if own == 2
+      return (KIFER::Specials2.relic_on?(user) ? 1.0 : stab_total(own, n)) / game
     end
 
     # One more STAB from an ability, on top of the user's own and the ones the
@@ -118,8 +133,8 @@ module KIFER
       own = own_stabs(user, type)
       return if own == 0 && !ability_stab?(user, type)   # Terastal 0.1.1 says no for a former type
       n = mults.instance_variable_get(:@kifer_stabs).to_i
-      each = stab_mult(user)
-      mults[:final_damage_multiplier] *= stab_total(own + n + 1, each) / stab_total(own + n, each)
+      a = adapts(user)
+      mults[:final_damage_multiplier] *= stab_total(own + n + 1, a) / stab_total(own + n, a)
       mults.instance_variable_set(:@kifer_stabs, n + 1)
     end
 

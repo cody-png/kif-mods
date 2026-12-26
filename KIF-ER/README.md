@@ -287,7 +287,8 @@ Copies of the same ability stack. This is on purpose.
   - Two Blazes give x1.44 (1.2 x 1.2) at any HP, with Ability versions on Elite Redux.
   - Two Intimidates lower the foe's Attack by 2, with two pop-ups.
   - Two Speed Boosts raise Speed by 2 each turn.
-- Yes-or-no effects count once, even when a number is involved: Adaptability, Levitate's immunity, Clear Body, Poison Heal, and Precise Fist's x5 effect chance (its crit stage still adds once per copy).
+  - Same-type bonuses add 0.5 each, and so does each Adaptability: x2 with one, x2.5 with two.
+- Yes-or-no effects count once, even when a number is involved: Levitate's immunity, Clear Body, Poison Heal, and Precise Fist's x5 effect chance (its crit stage still adds once per copy).
 - A second copy also adds nothing for weather, terrain and screen setters. Multi-hit abilities never combine, and Pyro Shells adds one follow-up per move.
 
 ## Dual-ability fusions
