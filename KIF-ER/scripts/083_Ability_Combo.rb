@@ -216,7 +216,7 @@ module KIFER
       end
 
       def plain_foe(foe)
-        { :@ability_id => nil, :@innate_ids => [], :@kifer_at_types => nil, :@level => 100,
+        { :@ability_id => nil, :@innate_ids => [], :@kif_extra_types => nil, :@level => 100,
           :@type1 => :QMARKS, :@type2 => :QMARKS, :@attack => 200, :@spatk => 200, :@speed => 100,
           :@defense => 200, :@spdef => 200.0001,   # (told apart below)
           :@totalhp => 10**8, :@hp => 10**8 }.each { |k, v| foe.instance_variable_set(k, v) }

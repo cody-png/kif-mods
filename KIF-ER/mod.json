@@ -1,10 +1,11 @@
 {
   "id": "kif_er",
   "name": "KIF: Elite Redux",
-  "version": "0.6.51",
+  "version": "0.6.52",
   "author": "codydotpng",
   "description": "Elite Redux for KIF: innates, choice abilities, moves and learnsets.",
   "credits": ["Innate and ability data from Pokemon Elite Redux (Elite Redux team)."],
+  "requires_kif": ">=2.0.40",
   "scripts": ["main.rb"],
   "dependencies": [],
   "enabled": true

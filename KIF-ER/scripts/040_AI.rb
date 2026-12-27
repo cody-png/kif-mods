@@ -457,11 +457,11 @@ module KIFER
 
     # Effectiveness.calculate with the reversed chart
     def inverse_calc(atk, t1, t2 = nil, t3 = nil)
-      mods = [Effectiveness::NORMAL_EFFECTIVE_ONE] * 3
-      mods[0] = inverse_one(atk, t1)
-      mods[1] = inverse_one(atk, t2) if t2 && t2 != t1
-      mods[2] = inverse_one(atk, t3) if t3 && t3 != t1 && t3 != t2
-      return mods[0] * mods[1] * mods[2]
+      parts = KIF::Types::SPLIT[atk]
+      return parts.map { |t| inverse_calc(t, t1, t2, t3) }.max if parts
+      return KIF::Types.split([t1, t2, t3].compact.uniq).inject(Effectiveness::NORMAL_EFFECTIVE) do |n, t|
+        n * inverse_one(atk, t) / Effectiveness::NORMAL_EFFECTIVE_ONE.to_f
+      end
     end
 
     # PIF's pbCalcTypeModPokemon with the reversed chart

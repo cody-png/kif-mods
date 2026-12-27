@@ -5,7 +5,7 @@
 #   kept on the Pokémon (@kifer_picked). Kept through
 #   evolution; picked again once a pick isn't in the fusion's 6 any more.
 #   Plain Ruby data, so saves load without the mod.
-#   Triple fusions get none.
+#   Triple fusion: 3 of its three Pokémon's 9, the same way.
 #===============================================================================
 class Pokemon
   # Innates this Pokémon has (Symbols), whether or not the game implements them yet
@@ -68,23 +68,90 @@ module KIFER
     end
   end
 
+  # The species a Pokémon is made of: [head, body], a triple fusion's three,
+  # or just its own. [] for a triple fusion PIF lists no parts for (boss
+  # sprites, Telemauv): it keeps PIF's ability and has no innates.
+  def self.parts(pkmn)
+    return triple_parts(pkmn) if triple?(pkmn)
+    return [pkmn.get_head_species.id, pkmn.get_body_species.id] if pkmn.isFusion?
+    return [pkmn.species]
+  end
+
+  def self.triple?(pkmn)
+    return pkmn.respond_to?(:isTripleFusion?) && pkmn.isTripleFusion?
+  end
+
+  @triple_parts = {}
+
+  def self.triple_parts(pkmn)
+    if defined?(::TripleFusion) && pkmn.is_a?(::TripleFusion)   # made from any three
+      return [pkmn.species1, pkmn.species2, pkmn.species3].map { |s| GameData::Species.get(s).id }
+    end
+    return @triple_parts[pkmn.species] ||= begin
+      got = get_triple_fusion_components(pkmn.species).map { |n| GameData::Species.try_get(n) }
+      got.length == 3 && got.all? ? got.map(&:id) : []
+    end
+  end
+
+  # Species PIF swaps back and forth (Shields Down, Relic Song, Forecast, Photon
+  # Geyser). Their abilities differ, so a pick moves to the same place in the other form's list
+  # instead of being lost.
+  FORMS = [[:MINIOR_M, :MINIOR_C], [:MELOETTA_A, :MELOETTA_P], [:NECROZMA, :U_NECROZMA],
+           [:CASTFORM, :CASTFORM_SUNNY, :CASTFORM_RAINY, :CASTFORM_SNOWY]].freeze
+
+  # The Pokémon's parts in every other mix of their forms (PIF swaps both halves
+  # of a self-fusion at once, so those come first)
+  def self.other_form_parts(pkmn)
+    own = parts(pkmn)
+    first, *rest = own.map { |id| [id] | (FORMS.find { |f| f.include?(id) } || []) }
+    return first ? (first.product(*rest) - [own]).reverse : []
+  end
+
+  # Are the picks at their stored places in `pool`?
+  def self.at_places?(picked, at, pool)
+    return at.is_a?(Array) && at.map { |i| pool[i] } == picked
+  end
+
+  # Where the picks sit in `pool`: the stored places if they still hold them,
+  # else the first match for each name; nil if one isn't there
+  def self.pick_places(picked, at, pool)
+    return at.dup if at_places?(picked, at, pool)
+    return nil unless sub_multiset?(picked, pool)
+    left = (0...pool.length).to_a
+    return picked.map { |a| i = left.find { |k| pool[k] == a }; left.delete(i); i }
+  end
+
+  # A fusion of any kind picks its 3 innates; anything else has its species' 3
+  def self.picks_innates?(pkmn)
+    return pkmn.isFusion? || triple?(pkmn)
+  end
+
   def self.pokemon_innates(pkmn)
     return [] if pkmn.respond_to?(:egg?) && pkmn.egg?
-    return [] if pkmn.respond_to?(:isTripleFusion?) && pkmn.isTripleFusion?
     kit = kit_for(pkmn)
     return kit[:innates].dup if kit && kit[:innates].is_a?(Array)
-    return species_innates(pkmn.species) unless pkmn.isFusion?
-    head = pkmn.get_head_species
-    body = pkmn.get_body_species
-    pool = fusion_pool(head.id, body.id)
+    return species_innates(pkmn.species) unless picks_innates?(pkmn)
+    pool = fusion_pool(*parts(pkmn))
+    return [] if pool.empty?
     picked = pkmn.instance_variable_get(:@kifer_picked)
-    fresh = picked.is_a?(Array) && !picked.empty? && KIFER.sub_multiset?(picked, pool)
-    unless fresh
+    picked = nil if !picked.is_a?(Array) || picked.empty?
+    at = pkmn.instance_variable_get(:@kifer_picked_at)
+    unless picked && at_places?(picked, at, pool)
+      others = picked ? other_form_parts(pkmn).map { |p| fusion_pool(*p) } : []
+      # Picked in another form: the same places. Asked before the names, since
+      # the partner can have an innate of the same name.
+      idxs = at.dup if others.any? { |o| at_places?(picked, at, o) }
+      if !idxs && picked && sub_multiset?(picked, pool)
+        # picks saved without places: a later form change needs them
+        pkmn.instance_variable_set(:@kifer_picked_at, pick_places(picked, nil, pool)) if at.nil?
+        return picked.dup
+      end
+      others.each { |o| idxs ||= pick_places(picked, nil, o) }
       # from the personal ID: a trainer's fusion is rebuilt every fight and KIF's
       # trainer rolls restore that ID, so it gets the same innates on a retry
       rng = Random.new(pkmn.personalID.to_i)
-      idxs = (0...pool.length).to_a.sample([3, pool.length].min, random: rng).sort
-      picked = idxs.map { |i| pool[i] }                   # keep head-then-body order
+      idxs ||= (0...pool.length).to_a.sample([3, pool.length].min, random: rng).sort
+      picked = idxs.map { |i| pool[i] }                   # keep the pool's order
       pkmn.instance_variable_set(:@kifer_picked, picked)
       pkmn.instance_variable_set(:@kifer_picked_at, idxs)
     end
@@ -92,16 +159,13 @@ module KIFER
   end
 
   # Where each of a fusion's picked innates sits in its pool (0-2 head, 3-5
-  # body), so a self-fusion's picks keep their half (Megas: a Mega half swaps
+  # body; a triple fusion: 0-8), so a self-fusion's picks keep their half (Megas: a Mega half swaps
   # only its own). Picks saved without places: the first match for each.
   def self.picked_at(pkmn)
     picked = pkmn.instance_variable_get(:@kifer_picked)
-    return nil if !picked.is_a?(Array) || !pkmn.isFusion?
-    pool = fusion_pool(pkmn.get_head_species.id, pkmn.get_body_species.id)
-    at = pkmn.instance_variable_get(:@kifer_picked_at)
-    return at.dup if at.is_a?(Array) && at.map { |i| pool[i] } == picked
-    left = (0...pool.length).to_a
-    return picked.map { |a| i = left.find { |k| pool[k] == a }; left.delete(i); i }
+    return nil if !picked.is_a?(Array) || !picks_innates?(pkmn)
+    pool = fusion_pool(*parts(pkmn))
+    return pick_places(picked, pkmn.instance_variable_get(:@kifer_picked_at), pool)
   end
 
   # Every item of `part` is in `whole`, counting copies

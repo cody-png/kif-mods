@@ -16,8 +16,7 @@ module KIFER
   # Does this Pokémon have a 2nd ability from another mod right now?
   def self.dual?(pkmn)
     return false unless enabled? && pkmn
-    return false unless pkmn.respond_to?(:isFusion?) && pkmn.isFusion?
-    return false if pkmn.respond_to?(:isTripleFusion?) && pkmn.isTripleFusion?
+    return false unless pkmn.respond_to?(:isFusion?) && pkmn.isFusion?   # false for a triple fusion: always 1 ability
     return false if pkmn.respond_to?(:egg?) && pkmn.egg?
     return true if pkmn.instance_variable_get(:@master_splicer_fused)            # Ghost's splicers
     return true if defined?(KIF::ModCompat) && KIF::ModCompat.respond_to?(:double_abilities?) &&
@@ -40,9 +39,15 @@ module KIFER
     c1 = choice_index(pkmn)
     return nil if list.length < 2 || c1.nil?
     ok = proc { |i| i.is_a?(Integer) && i >= 0 && i < list.length && i != c1 }
-    idx = pick_in(list, pkmn.instance_variable_get(:@kifer_choice2),
-                  pkmn.instance_variable_get(:@kifer_choice2_id), c1)
+    pick = [pkmn.instance_variable_get(:@kifer_choice2), pkmn.instance_variable_get(:@kifer_choice2_id)]
+    idx = pick_in(list, *pick, c1) || other_form_pick(pkmn, *pick)
     return idx if ok.call(idx)
+    # in another form its place can be where the 1st pick's name is now: the
+    # 1st pick's own place there is free then
+    if idx
+      idx = other_form_pick(pkmn, pkmn.instance_variable_get(:@kifer_choice), pkmn.instance_variable_get(:@kifer_choice_id))
+      return idx if ok.call(idx)
+    end
     # start: the other parent's 1st choice, then anything different
     head = choices_of(pkmn.get_head_species.id).length
     start = c1 < head ? head : 0

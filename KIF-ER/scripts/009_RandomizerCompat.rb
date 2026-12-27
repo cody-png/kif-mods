@@ -99,7 +99,7 @@ module KIFER
       SPECIES_DATA.each do |s, e|
         next unless GameData::Species.exists?(s)
         sp = GameData::Species.get(s)
-        [sp.type1, sp.type2].compact.uniq.each { |ty| t[ty].concat(e[:choices] + e[:innates]) }
+        sp.types.each { |ty| t[ty].concat(e[:choices] + e[:innates]) }
       end
       t.each_value(&:uniq!)
       t

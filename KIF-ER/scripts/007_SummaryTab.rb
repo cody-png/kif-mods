@@ -147,6 +147,8 @@ class PokemonSummary_Scene
       rows << [:ability, @pokemon.ability_id, idx, 0]   # capsule / script ability: n = 0, no "x of y"
     elsif idx
       rows << [:ability, list[idx], idx, list.length]
+    elsif @pokemon.ability_id
+      rows << [:ability, @pokemon.ability_id, 0, 0]     # no ER choices (Telemauv): PIF's own
     end
     idx2 = KIFER.respond_to?(:choice2_index) ? KIFER.choice2_index(@pokemon) : nil
     rows << [:ability2, list[idx2], idx2, list.length] if idx2

@@ -75,10 +75,7 @@ module KIFER
     def self.heads(battler)
       pkmn = battler.pokemon
       return 0 unless pkmn
-      if pkmn.respond_to?(:isFusion?) && pkmn.isFusion?
-        return [HEADS[pkmn.get_head_species.id] || 0, HEADS[pkmn.get_body_species.id] || 0].max
-      end
-      return HEADS[pkmn.species] || 0
+      return KIFER.parts(pkmn).map { |id| HEADS[id] || 0 }.max || 0
     rescue StandardError
       return 0
     end

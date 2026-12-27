@@ -3,10 +3,11 @@
 #   Aquatic, Metallic, Phantom... give their Pokemon those types, as many as its
 #   main ability and innates give (a 3rd, 4th... type), in battle from the
 #   start and on the Summary. The entry effect then finds the type already
-#   there and does nothing. Turboblaze / Teravolt add their type only with
-#   Ability versions: Elite Redux. Monster Mash (a type for the foe) is
-#   unchanged. The old "Types from abilities" setting is gone; a saved value
-#   for it is forgotten at load.
+#   there and does nothing. KIF (000_Core/020_KIF_Types) holds and draws any
+#   number of types; this file only says which ones the abilities give.
+#   Turboblaze / Teravolt add their type only with Ability versions: Elite
+#   Redux. Monster Mash (a type for the foe) is unchanged. The old "Types from
+#   abilities" setting is gone; a saved value for it is forgotten at load.
 #===============================================================================
 module KIFER
   module AbilityTypes
@@ -28,10 +29,11 @@ module KIFER
 
     def refresh_battler(battler)
       return if !battler
-      abils = [battler.ability_id] + Array(battler.instance_variable_get(:@innate_ids))
+      abils = [battler.ability_id] + Array(battler.instance_variable_get(:@innate_ids))   # with a dual 2nd ability (010)
       types = extra_types(abils, [battler.type1, battler.type2])
-      battler.instance_variable_set(:@kifer_at_types, types)
-    rescue StandardError
+      battler.kif_extra_types = types.empty? ? nil : types
+    rescue StandardError => e
+      KIFER.log("ability types failed: #{e.class}: #{e.message}")
     end
 
     def type_of(ability)
@@ -63,65 +65,12 @@ class PokeBattle_Battler
   alias kifer_at_pbInitPokemon pbInitPokemon unless method_defined?(:kifer_at_pbInitPokemon)
   def pbInitPokemon(pkmn, idxParty)
     kifer_at_pbInitPokemon(pkmn, idxParty)
-    begin
-      abils = [@ability_id] + Array(@innate_ids)   # innates include a dual 2nd ability (010)
-      @kifer_at_types = KIFER::AbilityTypes.extra_types(abils, [@type1, @type2])
-    rescue StandardError => e
-      @kifer_at_types = nil
-      KIFER.log("ability types failed: #{e.class}: #{e.message}")
-    end
-  end
-
-  alias kifer_at_pbTypes pbTypes unless method_defined?(:kifer_at_pbTypes)
-  def pbTypes(withType3 = false)
-    ret = kifer_at_pbTypes(withType3)
-    extra = @kifer_at_types
-    return ret if !extra || extra.empty?
-    extra -= [:FIRE] if @effects[PBEffects::BurnUp]            # Burn Up
-    extra -= [:ELECTRIC] if @kifer_nm5_shocked                # Double Shock (072)
-    return ret | extra
-  end
-
-  # A move that sets the types (Soak, Reflect Type, Forest's Curse...) replaces these too
-  alias kifer_at_pbChangeTypes pbChangeTypes unless method_defined?(:kifer_at_pbChangeTypes)
-  def pbChangeTypes(newType)
-    @kifer_at_types = newType.is_a?(PokeBattle_Battler) ? newType.instance_variable_get(:@kifer_at_types) : nil
-    @kifer_at_types = @kifer_at_types.dup if @kifer_at_types
-    return kifer_at_pbChangeTypes(newType)
+    KIFER::AbilityTypes.refresh_battler(self)
   end
 end
 
-# Summary: every type on the Type row (narrower icons when they don't fit)
-class PokemonSummary_Scene
-  alias kifer_at_drawPageOne drawPageOne unless method_defined?(:kifer_at_drawPageOne)
-  def drawPageOne
-    kifer_at_drawPageOne
-    kifer_at_draw_types
-  end
-
-  def kifer_at_draw_types
-    extra = KIFER::AbilityTypes.for_pokemon(@pokemon)
-    return if extra.empty?
-    types = [@pokemon.type1, @pokemon.type2].uniq + extra
-    overlay = @sprites["overlay"].bitmap
-    y = 114
-    left, right, gap = 296, 506, 2
-    w = [64, (right - left - gap * (types.length - 1)) / types.length].min
-    overlay.fill_rect(left, y, right - left, 28, Color.new(0, 0, 0, 0))   # the two icons drawn above
-    x = right - types.length * w - (types.length - 1) * gap
-    clear = Color.new(0, 0, 0, 0)
-    cw = [(2 * w / 64.0).round, 1].max
-    types.each do |t|
-      src = Rect.new(0, GameData::Type.get(t).id_number * 28, 64, 28)
-      overlay.stretch_blt(Rect.new(x, y, w, 28), @typebitmap.bitmap, src)
-      # the sheet's white 2x2 corners show on the darker label column: round them off
-      [[x, y], [x + w - cw, y], [x, y + 26], [x + w - cw, y + 26]].each { |cx, cy| overlay.fill_rect(cx, cy, cw, 2, clear) }
-      x += w + gap
-    end
-  rescue StandardError => e
-    KIFER.log("summary ability types failed: #{e.class}: #{e.message}")
-  end
-end
+# The Summary, the PC and the other screens draw them with the Pokemon's own
+KIF::Types.add_source { |pkmn| KIFER::AbilityTypes.for_pokemon(pkmn) }
 
 begin
   if defined?(::ModSettingsMenu) && ::ModSettingsMenu.respond_to?(:register_enum)

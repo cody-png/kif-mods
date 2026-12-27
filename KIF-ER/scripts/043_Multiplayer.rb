@@ -30,7 +30,7 @@ module KIFER
   def self.trade_picks!(pkmn, msg)
     er = msg["er"]
     return unless enabled? && er.is_a?(Hash) && er["in"].is_a?(Array)
-    return if pkmn.egg? || pkmn.isTripleFusion?
+    return if pkmn.egg?
     list = choice_list(pkmn)
     first = list.index { |a| a.to_s == msg["ai"] }
     set_choice(pkmn, first) if first
@@ -38,8 +38,8 @@ module KIFER
       main = choice_index(pkmn)
       second = list.each_index.find { |i| i != main && list[i].to_s == er["a2"] }
       set_choice2(pkmn, second) if second
-    elsif pkmn.isFusion? && er["a2"] == "" && !er["in"].empty?
-      pool = fusion_pool(pkmn.get_head_species.id, pkmn.get_body_species.id)
+    elsif picks_innates?(pkmn) && er["a2"] == "" && !er["in"].empty?
+      pool = fusion_pool(*parts(pkmn))
       if er["in"].length == [3, pool.size].min
         picks = er["in"].map { |name| pool.find { |a| a.to_s == name } }
         if sub_multiset?(picks, pool)
@@ -63,8 +63,9 @@ module KIFER
     a2 = fused ? sym.call(er["a2"]) : nil
     # dual by what was sent, not by whether this version has the 2nd ability
     dual = fused && er["a2"].is_a?(String) && !er["a2"].empty?
-    seen = Hash.new(0)   # at most 2 copies of one (head's and body's)
-    innates = er["in"].first(8).map(&sym).compact.select { |a| (seen[a] += 1) <= 2 }.first(dual ? 6 : 3)
+    seen = Hash.new(0)   # at most 2 copies of one (head's and body's), 3 on a triple fusion
+    most = triple?(pkmn) ? 3 : 2
+    innates = er["in"].first(8).map(&sym).compact.select { |a| (seen[a] += 1) <= most }.first(dual ? 6 : 3)
     pkmn.instance_variable_set(:@kifer_net, { :a1 => a1, :a2 => a2, :dual => dual, :innates => innates })
     # The same as picks, found by name: a Mega Evolution's kit reads these
     # (nil, not 0, without a name: 0 alone would mean the list's first)
@@ -73,7 +74,7 @@ module KIFER
     pkmn.instance_variable_set(:@kifer_choice_fused, fused)
     pkmn.instance_variable_set(:@kifer_choice2, a2 && 0)
     pkmn.instance_variable_set(:@kifer_choice2_id, a2)
-    pkmn.instance_variable_set(:@kifer_picked, fused && !dual ? innates.dup : nil)
+    pkmn.instance_variable_set(:@kifer_picked, picks_innates?(pkmn) && !dual ? innates.dup : nil)
     pkmn.instance_variable_set(:@kifer_picked_at, nil)
     return true
   end

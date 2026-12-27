@@ -95,11 +95,10 @@ module KIFER
       end
     end
 
-    # A fusion's 6, when 3 of them are picked
+    # A fusion's 6 (a triple fusion's 9), when 3 of them are picked
     def innate_pool
-      return nil if !@copy.isFusion? || KIFER.dual?(@copy)
-      return nil if @copy.respond_to?(:isTripleFusion?) && @copy.isTripleFusion?
-      pool = KIFER.fusion_pool(@copy.get_head_species.id, @copy.get_body_species.id)
+      return nil if !KIFER.picks_innates?(@copy) || KIFER.dual?(@copy)
+      pool = KIFER.fusion_pool(*KIFER.parts(@copy))
       return pool.empty? ? nil : pool
     end
 
@@ -111,6 +110,7 @@ module KIFER
     # Mega half's innates); nil: the kit fixes them, so there is nothing to pick
     def shown_pool(pool)
       return pool unless KIFER.kit_for(fresh_copy)
+      return nil if KIFER.triple?(@copy)
       n = head_innates
       halves = [(0...n).to_a, (n...pool.length).to_a]
       got = halves.map do |places|
@@ -137,11 +137,10 @@ module KIFER
     #---------------------------------------------------------------------------
     def build_items
       @items = []
-      names = nil
-      if @copy.isFusion? && !(@copy.respond_to?(:isTripleFusion?) && @copy.isTripleFusion?)
-        names = [[@copy.get_head_species.id, _INTL("head")], [@copy.get_body_species.id, _INTL("body")]].map do |sp, part|
-          _INTL("{1} ({2})", GameData::Species.get(sp).name.upcase, part)
-        end
+      parts = KIFER.parts(@copy)
+      names = parts.length > 1 ? parts.map { |sp| GameData::Species.get(sp).name.upcase } : nil
+      if names && names.length == 2
+        names = [_INTL("{1} ({2})", names[0], _INTL("head")), _INTL("{1} ({2})", names[1], _INTL("body"))]
       end
       if !@list.empty?
         title = if @mode == :view then _INTL("ABILITY")
@@ -151,17 +150,17 @@ module KIFER
                 end
         @items << [:head, title]
         @items << [:ability, :set] if @forced
-        head_n = names ? KIFER.choices_of(@copy.get_head_species.id).length : 0
+        starts = part_starts(parts) { |sp| KIFER.choices_of(sp) }
         @list.length.times do |i|
-          group(names, i, head_n)
+          group(names, i, starts)
           @items << [:ability, i]
         end
       end
       if @slots
         @items << [:head, @mode == :view ? _INTL("INNATES") : _INTL("INNATES - pick {1}", @want), :count]
-        n = head_innates
+        starts = part_starts(parts) { |sp| KIFER.species_innates(sp) }
         @pool.length.times do |k|
-          group(names, k, n)
+          group(names, k, starts)
           @items << [:tick, k]
         end
       elsif !@fixed.empty?
@@ -170,20 +169,30 @@ module KIFER
         # a dual fusion's innates are its head's, then its body's
         grouped = names && KIFER.dual?(@copy) &&
                   @fixed.length == KIFER.fusion_pool(@copy.get_head_species.id, @copy.get_body_species.id).length
-        n = grouped ? head_innates : 0
+        starts = part_starts(parts) { |sp| KIFER.species_innates(sp) }
         @fixed.each_with_index do |id, k|
-          group(names, k, n) if grouped
+          group(names, k, starts) if grouped
           @items << [:fixed, id]
         end
       end
       @items << [:done] if @mode != :view
     end
 
-    # the "SPECIES (head)" / "SPECIES (body)" line before a half's first entry
-    def group(names, i, head_n)
-      return unless names
-      @items << [:sub, names[0]] if i == 0 && head_n > 0
-      @items << [:sub, names[1]] if i == head_n
+    # where each part's entries start in the list (nil: it has none)
+    def part_starts(parts)
+      at = 0
+      return parts.map do |sp|
+        n = yield(sp).length
+        at += n
+        n > 0 ? at - n : nil
+      end
+    end
+
+    # the "SPECIES (head)" / "SPECIES (body)" line before a part's first entry
+    # (a triple fusion's: just "SPECIES")
+    def group(names, i, starts)
+      return unless names && (part = starts.index(i))
+      @items << [:sub, names[part]]
     end
 
     def selectable?(i)
@@ -485,7 +494,9 @@ module KIFER
       @items.each_with_index do |row, i|
         next if i < @scroll || row[0] == :done
         h = row_h(i)
-        if y + h > BOTTOM
+        # a heading only together with the first row under it
+        last = (i...@items.length).find { |j| ![:head, :sub].include?(@items[j][0]) } || i
+        if y + (i..last).sum { |j| row_h(j) } > BOTTOM
           below = true
           break
         end

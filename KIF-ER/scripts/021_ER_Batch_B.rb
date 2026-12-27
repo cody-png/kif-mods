@@ -406,14 +406,15 @@ class PokeBattle_Battler
     end
     if want
       return if @kifer_b_mimic_type == want
-      @kifer_b_mimic_saved ||= [@type1, @type2, @effects[PBEffects::Type3]]
+      @kifer_b_mimic_saved ||= [kif_base_types, @effects[PBEffects::Type3], @kif_extra_types]
       @kifer_b_mimic_type = want
       @battle.pbShowAbilitySplash(self, false, true, KIFER.ability_name(:MIMICRY))
       pbChangeTypes(want)
       @battle.pbDisplay(_INTL("{1} transformed into the {2} type!", pbThis, GameData::Type.get(want).name))
       @battle.pbHideAbilitySplash(self)
     elsif @kifer_b_mimic_saved
-      @type1, @type2, @effects[PBEffects::Type3] = @kifer_b_mimic_saved
+      types, @effects[PBEffects::Type3], @kif_extra_types = @kifer_b_mimic_saved
+      kif_set_types(types)
       @kifer_b_mimic_saved = nil
       @kifer_b_mimic_type  = nil
       @battle.pbDisplay(_INTL("{1} returned to its original type!", pbThis)) if !fainted?

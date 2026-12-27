@@ -1,12 +1,14 @@
 #===============================================================================
 # KIF: Elite Redux – choice abilities
 #   Each species has 3 ER choice abilities; a fusion picks from its head's 3
-#   plus its body's 3. The Pokémon's ability is the picked one.
+#   plus its body's 3, a triple fusion from its three Pokémon's 9. The Pokémon's ability is the picked one.
 #   Starting pick = PIF's own pick (2026-10-13):
 #     non-fusion: PIF ability slot 1 / 2 / hidden -> ER choice 1 / 2 / 3
 #     fusion:     slot 1 (PIF: body's ability) -> body's choice 1,
 #                 slot 2 (PIF: head's ability) -> head's choice 1,
 #                 hidden -> body's choice 3
+#     triple:     slot 1 / 2 -> the 1st / 2nd Pokémon's choice 1,
+#                 hidden -> the 3rd's choice 3
 #   Saved on the Pokémon only once the player picks: @kifer_choice (Integer
 #   index into the list), @kifer_choice_id (the picked Symbol),
 #   @kifer_choice_fused (true/false: which list).
@@ -22,16 +24,13 @@
 #   A pick the mod hasn't coded yet falls back to PIF's ability.
 #===============================================================================
 module KIFER
-  # [ability Symbols] the Pokémon can choose from (fusions: head 3 + body 3)
+  # [ability Symbols] the Pokémon can choose from (fusions: head 3 + body 3;
+  # triple fusions: 3 + 3 + 3)
   def self.choice_list(pkmn)
     return [] if pkmn.respond_to?(:egg?) && pkmn.egg?
-    return [] if pkmn.respond_to?(:isTripleFusion?) && pkmn.isTripleFusion?
     kit = kit_for(pkmn)   # another mod's kit (Megas), 002
     return kit[:choices].dup if kit && kit[:choices].is_a?(Array)
-    if pkmn.isFusion?
-      return choices_of(pkmn.get_head_species.id) + choices_of(pkmn.get_body_species.id)
-    end
-    return choices_of(pkmn.species)
+    return parts(pkmn).flat_map { |id| choices_of(id) }
   end
 
   def self.choices_of(species_id)
@@ -47,6 +46,10 @@ module KIFER
       return 0 if idx == 1                    # head's choice 1
       return [head + 2, list.length - 1].min  # body's choice 3
     end
+    if triple?(pkmn)
+      first = choices_of(parts(pkmn)[0]).length
+      return [[0, first][idx] || list.length - 1, list.length - 1].min
+    end
     return [[idx, 0].max, list.length - 1].min
   end
 
@@ -57,8 +60,8 @@ module KIFER
     return nil if list.empty?
     fused = pkmn.isFusion? ? true : false
     if pkmn.instance_variable_get(:@kifer_choice_fused) == fused
-      idx = pick_in(list, pkmn.instance_variable_get(:@kifer_choice),
-                    pkmn.instance_variable_get(:@kifer_choice_id))
+      pick = [pkmn.instance_variable_get(:@kifer_choice), pkmn.instance_variable_get(:@kifer_choice_id)]
+      idx = pick_in(list, *pick) || other_form_pick(pkmn, *pick)
       return idx if idx
     end
     return default_choice(pkmn, list)
@@ -72,6 +75,16 @@ module KIFER
     return idx if idx >= 0 && idx < list.length && idx != avoid && (id.nil? || list[idx] == id)
     return nil if id.nil?
     return (0...list.length).find { |i| list[i] == id && i != avoid }
+  end
+
+  # The pick was made in the Pokémon's other form (002 FORMS): the place it has
+  # in that form's list, by its index or else (a DNA Reverser) by its name
+  def self.other_form_pick(pkmn, idx, id)
+    return nil if !idx.is_a?(Integer) || id.nil?
+    lists = other_form_parts(pkmn).map { |p| p.flat_map { |s| choices_of(s) } }
+    return idx if lists.any? { |l| l[idx] == id }
+    lists.each { |l| i = l.index(id); return i if i }
+    return nil
   end
 
   # Is PIF's own ability shown instead of the ER choice? (see the top)
@@ -203,8 +216,17 @@ class Pokemon
   end
 end
 
+# PIF's triple fusion made from any three Pokémon has its own ability_id, over
+# the one above: use the one above, with PIF's as what it falls back to
+if defined?(::TripleFusion) && ::TripleFusion.instance_methods(false).include?(:ability_id)
+  class ::TripleFusion
+    alias kifer_ability_id ability_id
+    remove_method :ability_id
+  end
+end
+
 # Ability Capsule / Secret Capsule while Innates is on: pick another ER choice.
-# Innates off (or no ER choices, e.g. a triple fusion): KIF's own capsule.
+# Innates off (or no ER choices, e.g. Telemauv): KIF's own capsule.
 module KIFER
   def self.use_capsule(pkmn, scene)
     list = choice_list(pkmn)

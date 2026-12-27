@@ -1,11 +1,11 @@
 # KIF: Elite Redux
 
-Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included. This page describes KIF: Elite Redux 0.6.46.
+Elite Redux's innates, abilities, battle effects, moves and Pokémon data for KIF (Kuray's Infinite Fusion), fusions included.
 
 ## What it adds
 
-- **Innates:** every Pokémon has 3 extra abilities that are always on, next to its normal ability. Your Pokémon, trainers' Pokémon and wild Pokémon all have them (eggs and triple fusions don't).
-- **Choice abilities:** a Pokémon's ability is one of the 3 Elite Redux gives its species. A fusion chooses from 6 (head's 3 and body's 3).
+- **Innates:** every Pokémon has 3 extra abilities that are always on, next to its normal ability. Your Pokémon, trainers' Pokémon and wild Pokémon all have them (eggs don't, and a few special triple fusions like Telemauv).
+- **Choice abilities:** a Pokémon's ability is one of the 3 Elite Redux gives its species. A fusion chooses from 6 (head's 3 and body's 3), a triple fusion from 9.
 - **Abilities tab:** a new Summary tab to read every ability's full text and to change the ability and a fusion's innates for free, whenever you're not in a battle.
 - **One ability screen:** the Summary, the Ability Capsules and fusing all open the same screen, which also shows what an ability does "With this set".
 - **263 new abilities:** every Elite Redux ability that a Pokémon in this game has and PIF doesn't, with Elite Redux's full descriptions.
@@ -57,19 +57,19 @@ Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to
   - Pickup, Honey Gather, Flame Body and Magma Armor for hatching eggs, Synchronize, Cute Charm.
   - Wild encounter rates (Stench, Sand Veil, Snow Cloak, Quick Feet...), Static and Magnet Pull, Intimidate and Keen Eye against weak wild Pokémon, Sticky Hold and Suction Cups when fishing.
   - The normal ability counts first. If it does nothing there, the first innate that does counts.
-- Eggs and triple fusions have no innates.
+- Eggs have no innates. A few special triple fusions, like Telemauv, don't either.
 
 ## Choice abilities
 
 - Each species has 3 Elite Redux abilities to choose from.
   - Example: Bulbasaur can have Chloroplast, Pastel Veil or Chlorophyll.
   - Example: Mudkip can have Swift Swim, Multiscale or Regenerator.
-- A new Pokémon starts with the choice that matches the ability slot PIF gave it: first slot = choice 1, second slot = choice 2, hidden ability = choice 3. A fusion: first slot = the body's choice 1, second slot = the head's choice 1, hidden ability = the body's choice 3.
+- A new Pokémon starts with the choice that matches the ability slot PIF gave it: first slot = choice 1, second slot = choice 2, hidden ability = choice 3. A fusion: first slot = the body's choice 1, second slot = the head's choice 1, hidden ability = the body's choice 3. A triple fusion: first slot = its 1st Pokémon's choice 1, second slot = its 2nd's choice 1, hidden ability = its 3rd's choice 3.
 - Evolving:
   - If you never picked a choice, the Pokémon keeps the choice's place (choice 1, 2 or 3), even when the evolution has another ability there. Example: Mudkip's choice 2 is Multiscale, Marshtomp's is Field Explorer.
   - An ability you picked yourself stays if the evolution can have it. If it can't, the Pokémon goes back to the choice that matches its PIF ability slot. Pick again on the Abilities tab.
 - Change it on the Abilities tab (see below), for free, whenever you're not in a battle.
-- **Ability Capsule and Secret Capsule:** they open the ability screen (below) with only the ability changeable; innates are locked. Pick one of the other Elite Redux choices, then Done (a fusion: the other 5 of its 6; a dual-ability fusion: only Ability 1, to one of the 4 that are neither of its abilities). The capsule is used up only if the ability changed. They never give a plain PIF ability.
+- **Ability Capsule and Secret Capsule:** they open the ability screen (below) with only the ability changeable; innates are locked. Pick one of the other Elite Redux choices, then Done (a fusion: the other 5 of its 6; a triple fusion: the other 8 of its 9; a dual-ability fusion: only Ability 1, to one of the 4 that are neither of its abilities). The capsule is used up only if the ability changed. They never give a plain PIF ability.
 - Trainers' Pokémon whose team data sets an ability use that ability. Wild Pokémon and Pokémon you catch always have one of their Elite Redux choices.
 - If an event gave one of your Pokémon a set ability, its row on the Abilities tab says just "Ability", and the ability screen lists it first, marked "(set)". It stays unless you pick a choice instead.
 - With Innates Off, the capsules work as in KIF.
@@ -83,12 +83,12 @@ Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to
 
 ## The ability screen
 
-- On the right: "ABILITY - pick 1" with a round mark for each choice, then the innates. A fusion's entries are grouped under each parent, marked "(head)" and "(body)". "more below" shows when the list goes on.
+- On the right: "ABILITY - pick 1" with a round mark for each choice, then the innates. A fusion's entries are grouped under each parent, marked "(head)" and "(body)"; a triple fusion's are under its three Pokémon's names. "more below" shows when the list goes on.
 - On the left: the highlighted ability's full Elite Redux description.
 - Left and Right turn through the description and then **With this set**.
 - **With this set** says what the highlighted ability does together with everything ticked right now, before you save: damage dealt and taken, critical hits, chances, priority, speed and so on. It compares a plain foe at full HP with no weather, item or status, and lists only what it could work out.
 - Use (C) picks an ability or ticks an innate. Nothing is saved until **Done**. Back (X) leaves without saving.
-- **A fusion's innates:** tick 3 of the 6. The heading counts them, for example (2/3). Done is green when the counts are right, grey with too few and red with too many; pressing it then says what is missing, for example "Pick 3 innates."
+- **A fusion's innates:** tick 3 of the 6 (a triple fusion: 3 of the 9). The heading counts them, for example (2/3). Done is green when the counts are right, grey with too few and red with too many; pressing it then says what is missing, for example "Pick 3 innates."
 - A Pokémon that isn't a fusion always has its species' 3 innates; they are listed as "always on".
 - In battle, and for someone else's Pokémon, the screen is for reading only.
 - With KIF's mouse on: point at a row and click it; click the left side for the next page; right click goes back.
@@ -100,10 +100,11 @@ Options > KIF Settings > Mods > KIF: Elite Redux settings. The settings apply to
   - A trainer's fusion gets the same 3 innates each time you fight that trainer again.
   - Change your fusion's picks on the Abilities tab.
   - The picks stay through evolution and DNA Reversers while all 3 are still among the fusion's 6. If one isn't (for example an evolution changed that half's innates), 3 are picked at random again.
+  - Minior, Meloetta, Castform and Necrozma can change form. A fusion with one of them then has the innates in the same places of the new form's list, and your picks come back with the old form. During a battle, the innates only change once the Pokémon switches out and back in.
 - **Ability:** a fusion chooses its ability from 6, its head's 3 choices and its body's 3.
   - With Innates On, PIF's fusion screen has no Ability row. Right after the fusion the ability screen opens: pick the ability and the 3 innates, then Done. Back keeps the starting ones.
   - The choice is saved as the ability itself, so a DNA Reverser keeps it.
-- Triple fusions have no innates and no Elite Redux choices; they keep PIF's abilities.
+- **Triple fusions** work the same way with all three of their Pokémon: 1 ability from their 9 choices and 3 innates from their 9. A few special ones, like Telemauv, keep PIF's ability and have no innates.
 
 ## Ability versions
 

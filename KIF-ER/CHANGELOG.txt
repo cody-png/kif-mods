@@ -1,5 +1,16 @@
 KIF: Elite Redux changelog
 
+0.6.52
+- New: triple fusions have Elite Redux abilities. Pick 1 ability and 3 innates from all three of their Pokemon, on the Summary's Abilities tab.
+- Triple fusions you already have start with one of those abilities and 3 random innates. Trainers' and wild ones have them too.
+- A few special triple fusions, such as Telemauv, keep PIF's ability and have no innates.
+- To trade a triple fusion with its picks, both players need 0.6.52.
+- Fixed: a fusion with Minior, Meloetta, Castform or Necrozma no longer loses its picked innates when it changes form and back.
+- Fixed: a Pokemon with four or more types took at least double damage from every move.
+- Fixed: Illuminate and Mimicry no longer make a Pokemon lose its third type and up.
+- Types from abilities also show in the PC, in Change moves and on the Summary's move page.
+- Needs KIF 2.0.40 or newer.
+
 0.6.51
 - Changed: each Adaptability adds x0.5 to the same-type bonus, a second one too: x2 with one, x2.5 with two. A doubled type starts x0.5 higher.
 

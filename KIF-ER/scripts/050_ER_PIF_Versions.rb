@@ -563,7 +563,7 @@ module KIFER
       return if target.instance_variable_get(:@kifer_v_color_turn) == target.battle.turnCount
       type = move.calcType
       return if !type || GameData::Type.get(type).pseudo_type
-      best = target.type1
+      best = target.pbTypes(true)[0] || target.type1
       best_mod = move.pbCalcTypeModSingle(type, best, user, target)
       GameData::Type.each do |t|
         next if t.pseudo_type
@@ -920,7 +920,7 @@ unless defined?(KIFER::ERVersions::DONE)
       target.pbChangeTypes(:NORMAL)
     else
       target.pbChangeTypes(types[0])
-      target.instance_variable_set(:@type2, types[1]) if types[1]
+      target.kif_set_types(types)
     end
     battle.pbDisplay(_INTL("{1} lost its {2} type!", target.pbThis, GameData::Type.get(:GHOST).name))
     KIFER::ERVersions.hide(user)

@@ -111,8 +111,9 @@ module KIFER
   # The 6 innates a fusion picks its 3 from (head's 3, then body's 3). An
   # innate both have is in twice: copies of the same ability stack (
   # 2026-10-13: two Thick Fats = 1/4 damage, three = 1/8)
-  def self.fusion_pool(head_id, body_id)
-    return species_innates(head_id) + species_innates(body_id)
+  # A triple fusion's 9 work the same way.
+  def self.fusion_pool(*part_ids)
+    return part_ids.flat_map { |id| species_innates(id) }
   end
 end
 
