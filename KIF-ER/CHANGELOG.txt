@@ -1,5 +1,9 @@
 KIF: Elite Redux changelog
 
+0.6.53
+- Fixed: Color Change could pick a combined type such as Water/Ground/Flying, which was weak to the move. It picks single types only.
+- Fixed: the ability pop-up could show another ability's name, for example Impenetrable when Sturdy worked. Sturdy, form changes and Magic Bounce show the right one.
+
 0.6.52
 - New: triple fusions have Elite Redux abilities. Pick 1 ability and 3 innates from all three of their Pokemon, on the Summary's Abilities tab.
 - Triple fusions you already have start with one of those abilities and 3 random innates. Trainers' and wild ones have them too.

@@ -376,6 +376,8 @@ class PokeBattle_Move
       target.instance_variable_set(:@kifer_as_disguise, false)
       return KIFER.with_context(target, :DISGUISE) { kifer_as_pbEndureKOMessage(target) }
     end
+    # Sturdy worked before the damage: other abilities were asked since, and the last one asked names the pop-up
+    target.hasActiveAbility?(:STURDY) if target && target.damageState.sturdy
     return kifer_as_pbEndureKOMessage(target)
   end
 end

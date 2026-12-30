@@ -68,6 +68,13 @@ class PokeBattle_Battler
     @kifer_inline = nil
   end
 
+  # Zen Mode, Schooling... compare the main ability itself: an innate asked earlier mustn't name their pop-up
+  alias kifer_pbCheckForm pbCheckForm unless method_defined?(:kifer_pbCheckForm)
+  def pbCheckForm(*args)
+    @kifer_inline = nil
+    return kifer_pbCheckForm(*args)
+  end
+
   def kifer_inline
     return @kifer_inline
   end

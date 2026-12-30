@@ -286,10 +286,12 @@ module KIFER
     def self.note_magic_bounce(battler)
       return if @busy || !battler.battle.kifer_te_moldBreaker
       @busy = true
+      shown = battler.kifer_inline
       begin
         @bounce_once = true if stalwart?(battler)
       ensure
         @busy = false
+        battler.instance_variable_set(:@kifer_inline, shown)   # the pop-up names Magic Bounce, not Stalwart
       end
     end
 

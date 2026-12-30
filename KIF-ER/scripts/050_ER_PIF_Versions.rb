@@ -566,7 +566,7 @@ module KIFER
       best = target.pbTypes(true)[0] || target.type1
       best_mod = move.pbCalcTypeModSingle(type, best, user, target)
       GameData::Type.each do |t|
-        next if t.pseudo_type
+        next if t.pseudo_type || KIF::Types::SPLIT.key?(t.id)   # PIF's combined types split into three, weak ones too
         m = move.pbCalcTypeModSingle(type, t.id, user, target)
         if m < best_mod
           best_mod = m
