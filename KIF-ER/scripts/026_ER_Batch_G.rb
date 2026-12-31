@@ -305,7 +305,7 @@ module KIFER
     def self.wind_rider_boost(battler)
       stat = KIFER::BatchF.highest_attack_stat(battler)
       return if !battler.pbCanRaiseStatStage?(stat, battler)
-      battler.pbRaiseStatStageByAbility(stat, 1, battler, true, KIFER.ability_name(:WINDRIDER))
+      battler.pbRaiseStatStageByAbility(stat, 1, battler, true, KIFER.ability_name(KIFER::BatchO.shown_id(battler, :WINDRIDER)))
     end
 
     # Its Wind Rider ran before this ability on the same entry (main ability

@@ -17,7 +17,6 @@
 #   Smite           – 20% paralysis; grounds the target (Smack Down)
 #   Jaw Lock        – neither the user nor the target can switch out while
 #                     both stay in (Mean Look both ways; Ghosts still can)
-#   Excalibur       – double damage against Dragon types
 #   Bad Egg         – PIF's Toxic class (badly poisons on hit)
 #   Decorate        – at a foe: damages. At an ally: Attack and Sp. Atk +2 and
 #                     critical-hit ratio +2, no damage (Pollen Puff's way)
@@ -29,7 +28,7 @@ module KIFER
   module NewMoveFx4
     AI_AS = { "KERD29" => "0F0", "KERD30" => "00A", "KERD31" => "0C4", "KERD32" => "000",
               "KERD33" => "0E0", "KERD34" => "000", "KERD35" => "000", "KERD36" => "11C",
-              "KERD37" => "0EF", "KERD38" => "000", "KERD39" => "000" }
+              "KERD37" => "0EF", "KERD39" => "000" }
 
     module_function
 
@@ -152,12 +151,6 @@ class PokeBattle_Move_KERD37 < PokeBattle_Move   # Jaw Lock
   end
 end
 
-class PokeBattle_Move_KERD38 < PokeBattle_Move   # Excalibur
-  def pbBaseDamage(baseDmg, user, target)
-    return target.pbHasType?(:DRAGON) ? baseDmg * 2 : baseDmg
-  end
-end
-
 class PokeBattle_Move_KERD39 < PokeBattle_Move   # Decorate
   def pbOnStartUse(user, targets)
     @kifer_buff = targets.length > 0 && !user.opposes?(targets[0])
@@ -241,7 +234,9 @@ KIFER::Moves.coded(:BERRYSMASH, function_code: "KERD34")
 KIFER::Moves.coded(:TRIPLEDIVE, function_code: "KERD35")
 KIFER::Moves.coded(:SMITE, function_code: "KERD36")
 KIFER::Moves.coded(:JAWLOCK, function_code: "KERD37")
-KIFER::Moves.coded(:EXCALIBUR, function_code: "KERD38")
+KIFER::Moves.coded(:EXCALIBUR, function_code: "000", chance: 0)   # a plain hit: the data's 10% belongs to no effect
+KIFER::Moves.coded(:NATURALGIFT, chance: 0)   # same: its 100% would count for Sheer Force
+KIFER::Moves.coded(:GHOULISHGORE, function_code: "163")   # ignores abilities
 KIFER::Moves.coded(:BADEGG, function_code: "006")
 KIFER::Moves.coded(:DECORATE, function_code: "KERD39")
 KIFER::NewMoves.register   # in the game now (064)

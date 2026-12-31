@@ -8,7 +8,8 @@
 #   Off: PIF's own values come back.
 #   The party and the boxes get their stats recalculated whenever the data
 #   they were calculated with changes (setting changed, a save made before
-#   the mod or with the other value): $PokemonGlobal remembers which.
+#   the mod, with the other value or with another version's numbers):
+#   $PokemonGlobal remembers which.
 #   Megas mod: KIFER::PokemonData.er_form(:VENUSAUR_MEGA) gives ER's stats and
 #   types for a Mega while the setting is On (Library request).
 #===============================================================================
@@ -96,13 +97,19 @@ module KIFER
       @written = nil
     end
 
+    # What the save remembers: false, or a number for these Elite Redux stats
+    def stamp
+      return false if !@applied
+      return @stamp ||= Zlib.crc32([KIFER::SPECIES_STATS, KIFER::ER_FORM_STATS].inspect)
+    end
+
     # Recalculates the party's and the boxes' stats when they were last
-    # calculated with the other data
+    # calculated with other data
     def refresh_pokemon
       return unless defined?($PokemonGlobal) && $PokemonGlobal
-      return if $PokemonGlobal.instance_variable_get(:@kifer_pd_stamp) == @applied
-      each_pokemon { |pk| pk.calc_stats }
-      $PokemonGlobal.instance_variable_set(:@kifer_pd_stamp, @applied)
+      return if $PokemonGlobal.instance_variable_get(:@kifer_pd_stamp) == stamp
+      each_pokemon { |pk| KIFER.refresh_hp(pk) }   # doesn't revive a fainted one
+      $PokemonGlobal.instance_variable_set(:@kifer_pd_stamp, stamp)
     rescue StandardError => e
       KIFER.log("Pokemon data: stats not recalculated: #{e.class}: #{e.message}")
     end
@@ -115,6 +122,7 @@ module KIFER
           $PokemonStorage.maxPokemon(b).times { |s| pk = $PokemonStorage[b, s]; list << pk if pk }
         end
       end
+      ($PokemonGlobal.daycare || []).each { |slot| list << slot[0] if slot && slot[0] }
       list.each { |pk| yield pk unless pk.egg? }
     end
   end

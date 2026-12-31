@@ -63,7 +63,8 @@ module KIFER
     :STOMP, :DOUBLEKICK, :MEGAKICK, :JUMPKICK, :ROLLINGKICK, :LOWKICK,
     :HIJUMPKICK, :TRIPLEKICK, :BLAZEKICK, :HIGHHORSEPOWER, :TROPKICK,
     :PYROBALL, :TRIPLEAXEL, :THUNDEROUSKICK, :WHIRLINGSTRIKES, :TRIPLEARROWS,
-    :RIDERKICK, :AXEKICK, :TRIPLETREMOR, :RUMBLEKICK
+    :RIDERKICK, :AXEKICK, :TRIPLETREMOR, :RUMBLEKICK,
+    :BANEFULKICK, :ANKLEBREAK
   ].freeze
   SOUND_MOVES = [
     :BOOMBURST, :BUGBUZZ, :CHATTER, :CLANGINGSCALES, :CLANGOROUSSOUL, :CONFIDE,
@@ -72,7 +73,7 @@ module KIFER
     :PERISHSONG, :RELICSONG, :ROAR, :ROAROFTIME, :SCREECH, :SING, :SNARL, :SNORE,
     :SPARKLINGARIA, :SUPERSONIC, :UPROAR, :ROUND, :SONICBOOM, :SYNCHRONOISE,
     :OBSTRUCT, :ESPERWING, :GHASTLYECHO, :REQUIEM, :TORCHSONG, :ALLURINGVOICE,
-    :PSYCHICNOISE, :METALLICMELODY, :SKYQUAKE
+    :PSYCHICNOISE, :METALLICMELODY, :SKYQUAKE, :SHATTERNOTE
   ].freeze
 
   # (punchingMove? also covers Mixed Martial Arts' Normal moves, 027)
@@ -197,13 +198,46 @@ module KIFER
     end
   end
 
+  # A move the user is locked into (a charging Fly, Outrage, a recharge turn...):
+  # put aside for an extra move, or the game would use that move instead
+  LOCKS = { PBEffects::TwoTurnAttack => nil, PBEffects::HyperBeam => 0, PBEffects::Rollout => 0,
+            PBEffects::Outrage => 0, PBEffects::Uproar => 0, PBEffects::Bide => 0 }.freeze
+
+  # The locks put aside now, one set per extra move running (Rampage takes the
+  # recharge out)
+  def self.locks_aside(user)
+    return user.instance_variable_get(:@kifer_locks) || []
+  end
+
+  def self.without_locks(user)
+    pkmn = user.pokemon
+    current = user.currentMove
+    protect = user.effects[PBEffects::ProtectRate]   # an extra move doesn't reset Protect's odds
+    locks = {}
+    LOCKS.each { |e, free| locks[e] = user.effects[e] if user.effects[e] != free }
+    locks.each_key { |e| user.effects[e] = LOCKS[e] }
+    outer = locks_aside(user)
+    user.instance_variable_set(:@kifer_locks, outer + [locks])
+    begin
+      return yield
+    ensure
+      user.instance_variable_set(:@kifer_locks, outer)
+      if user.pokemon.equal?(pkmn) && !user.fainted?
+        user.effects[PBEffects::ProtectRate] = protect
+        user.instance_variable_set(:@currentMove, current) if locks.any?
+        locks.each { |e, v| user.effects[e] = v }
+      end
+    end
+  end
+
   # Runs an extra move (the block): its own priority, not the one of the move
-  # the battler chose this turn, and no Choice item lock from it
+  # the battler chose this turn, no Choice item lock from it, and not the move
+  # the user is locked into
   def self.with_extra_move(user, move)
     depth = user.instance_variable_get(:@kifer_extra_depth) || 0
     user.instance_variable_set(:@kifer_extra_depth, depth + 1)
     begin
-      return with_priority(user, extra_move_priority(user, move)) { yield }
+      return with_priority(user, extra_move_priority(user, move)) { without_locks(user) { yield } }
     ensure
       user.instance_variable_set(:@kifer_extra_depth, depth)
     end

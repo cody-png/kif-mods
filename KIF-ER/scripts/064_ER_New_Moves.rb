@@ -59,7 +59,7 @@ module KIFER
         h = {
           :id => id, :id_number => ID_BASE + i, :name => e[:name],
           :function_code => code,
-          :base_damage => o[:power] || e[:power], :type => e[:type], :category => e[:category],
+          :base_damage => o[:power] || e[:power], :type => e[:type], :category => o[:category] || e[:category],
           :accuracy => o[:accuracy] || e[:accuracy], :total_pp => e[:pp],
           :effect_chance => o[:chance] || e[:chance], :target => o[:target] || e[:pif_target],
           :priority => o[:priority] || e[:priority], :flags => o[:flags] || e[:pif_flags],
@@ -68,8 +68,8 @@ module KIFER
         old = GameData::Move::DATA[id]
         next if old && !old.instance_variable_get(:@kifer_new)   # another mod's move by that id
         next if old && [old.function_code, old.base_damage, old.accuracy, old.effect_chance, old.target,
-                         old.priority, old.flags] == h.values_at(:function_code, :base_damage, :accuracy,
-                                                                 :effect_chance, :target, :priority, :flags)
+                         old.priority, old.flags, old.category] == h.values_at(:function_code, :base_damage, :accuracy,
+                                                                 :effect_chance, :target, :priority, :flags, :category)
         GameData::Move.register(h)
         m = GameData::Move::DATA[id]
         m.instance_variable_set(:@kifer_new, true)

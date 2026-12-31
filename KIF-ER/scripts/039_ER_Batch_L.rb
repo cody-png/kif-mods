@@ -47,7 +47,8 @@
 #   Wonder Scale      – Shed Skin + Wonder Skin (ER's: foes' damage boosting
 #                       abilities don't work on it; Parental Bond and
 #                       Multi-Headed still do)
-#   Wrestle Showman   – Flying Press +10 power, and its hits Taunt the target
+#   Wrestle Showman   – Flying Press and Sky Attack +10 power, and their hits
+#                       Taunt the target
 #   Yuki Onna         – Intimidate + Scare on entry; contact either way: 30%
 #                       chance to infatuate (ER's infatuation, "New battle
 #                       effects" setting)
@@ -677,18 +678,18 @@ BattleHandlers::AbilityOnSwitchIn.add(:WITCHBROOM,
 )
 
 #-------------------------------------------------------------------------------
-# Wrestle Showman – Flying Press +10 power; its hits Taunt the target
+# Wrestle Showman – Flying Press and Sky Attack +10 power; their hits Taunt
 #-------------------------------------------------------------------------------
 BattleHandlers::DamageCalcUserAbility.add(:WRESTLESHOWMAN,
   proc { |ability, user, target, move, mults, baseDmg, type|
-    next if move.id != :FLYINGPRESS || !baseDmg.is_a?(Numeric) || baseDmg <= 0
+    next if ![:FLYINGPRESS, :SKYATTACK].include?(move.id) || !baseDmg.is_a?(Numeric) || baseDmg <= 0
     mults[:base_damage_multiplier] *= (baseDmg + 10).to_f / baseDmg
   }
 )
 
 BattleHandlers::UserAbilityOnHit.add(:WRESTLESHOWMAN,
   proc { |ability, user, target, move, battle|
-    next if move.id != :FLYINGPRESS || target.fainted? || target.damageState.substitute
+    next if ![:FLYINGPRESS, :SKYATTACK].include?(move.id) || target.fainted? || target.damageState.substitute
     next if target.effects[PBEffects::Taunt] > 0
     if !battle.moldBreaker
       immune = defined?(KIFER::ERVersions) && KIFER::ERVersions.on? ? KIFER::ERVersions::TAUNT_IMMUNE : [:OBLIVIOUS]

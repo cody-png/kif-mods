@@ -31,7 +31,8 @@ module KIFER
                    :SYNTHESIS, :MOONLIGHT, :LUSTERPURGE, :SIGNALBEAM, :POWERGEM,
                    :ENERGYBALL, :MIRRORSHOT, :FLASHCANNON, :TECHNOBLAST,
                    :DAZZLINGGLEAM, :LIGHTOFRUIN, :SOLARBLADE, :SPOTLIGHT,
-                   :PHOTONGEYSER]
+                   :PHOTONGEYSER, :ARCBLAST, :GLITTERBEAM, :LUSTERGLOW,
+                   :SCORCHINGRAY, :SPARKLEBLAST]
     # stages Hemolysis stops from counting while raised
     BUFFS = [:ATTACK, :DEFENSE, :SPECIAL_ATTACK, :SPECIAL_DEFENSE, :SPEED]
 

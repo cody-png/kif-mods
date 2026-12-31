@@ -240,6 +240,8 @@ class PokeBattle_AI
   def pbGetMoveScoreFunctionCode(score, move, user, target, skill = 100)
     f = move && move.function
     as = KIFER::AIAs::TABLE[f]
+    # Synthesis, Moonlight, Morning Sun heal 1/2 in fog for the unhindered (030)
+    as = "0D5" if f == "0D8" && KIFER::Fog.active?(@battle) && KIFER::Fog.unhindered?(user)
     return kifer_nmf2_pbGetMoveScoreFunctionCode(score, move, user, target, skill) if !as
     move.instance_variable_set(:@function, as)   # scored as the PIF move it works like
     begin

@@ -13,7 +13,7 @@
 #                      boost) plus Chloroplast (its moves act as if in sun)
 #   Parasitic Spores – on entry: spores on itself. A Pokemon with spores loses
 #                      1/8 of its max HP each turn and passes them on to the
-#                      targets of its contact moves. Ghost types can't get
+#                      targets of its contact moves. Grass types can't get
 #                      them. They go away on switching out.
 #   Pure Love        – contact either way: 50% chance to infatuate the other
 #                      Pokemon (ER's infatuation). Its hits on an infatuated
@@ -281,7 +281,7 @@ module KIFER
 
     def self.give_spores(b)
       return false if !KIFER.feature_on?(:spores)
-      return false if b.fainted? || spored?(b) || b.pbHasType?(:GHOST)
+      return false if b.fainted? || spored?(b) || b.pbHasType?(:GRASS)
       b.instance_variable_set(:@kifer_sp2_spores, true)
       b.battle.pbDisplay(_INTL("{1} was covered in spores!", b.pbThis))
       return true
@@ -289,7 +289,7 @@ module KIFER
 
     def self.spore_damage(battle, priority)
       priority.each do |b|
-        next if b.fainted? || !spored?(b) || b.pbHasType?(:GHOST)
+        next if b.fainted? || !spored?(b) || b.pbHasType?(:GRASS)
         next if !b.takesIndirectDamage?
         oldHP = b.hp
         battle.scene.pbDamageAnimation(b)
@@ -561,7 +561,7 @@ end
 BattleHandlers::AbilityOnSwitchIn.add(:PARASITICSPORES,
   proc { |ability, battler, battle|
     next if !KIFER.feature_on?(:spores) || KIFER::Specials2.spored?(battler)
-    next if battler.pbHasType?(:GHOST)
+    next if battler.pbHasType?(:GRASS)
     battle.pbShowAbilitySplash(battler, false, true, KIFER.ability_name(ability))
     KIFER::Specials2.give_spores(battler)
     battle.pbHideAbilitySplash(battler)

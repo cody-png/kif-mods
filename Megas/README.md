@@ -1,6 +1,6 @@
 # Megas
 
-Mega Evolution and Primal Reversion for KIF (Kuray's Infinite Fusion), fusions included. This page describes Megas 0.6.6.
+Mega Evolution and Primal Reversion for KIF (Kuray's Infinite Fusion), fusions included. This page describes Megas 0.6.7.
 
 ## What it adds
 
@@ -94,7 +94,8 @@ Options > Mods > Browse > KIF Mods (cody-png) > Megas. It starts working the nex
 - Its settings are in Options > KIF Settings > Mods > KIF: Elite Redux settings.
 - **Without KIF: Elite Redux**, or with its Innates and Pokemon data settings both Off: official Megas, with their official ability, types and stats.
 - **With it on** (Innates and Pokemon data are On by default):
-  - Megas use their Elite Redux ability choice, 3 innates, and Elite Redux stats and types. For example, Mega Blastoise is Water/Steel.
+  - Megas use their Elite Redux ability choice, 3 innates, and Elite Redux stats and types. For example, Mega Clefable is pure Fairy.
+  - They follow Elite Redux 2.65-final. That needs KIF: Elite Redux 0.6.54 or newer; with an older one, some of their new abilities do nothing.
   - 61 Elite Redux-only forms unlock.
 - **Mixed settings:**
   - Innates Off with Pokemon data On gives official abilities but Elite Redux stats and types.

@@ -32,7 +32,7 @@
 #   Sky Drop, Seismic Toss – the dropped foe takes its side's entry hazards
 #                     (as on entry, with every immunity that applies there)
 #   Self-Destruct   – x2 power if the user was hit this turn before it moved
-#   Sky Attack      – raises Attack by 1 on the charging turn, no flinch
+#   Crush Claw      – ignores the target's abilities; 50% Defense drop
 #   Smelling Salts  – cures the user's status after hitting (no x2 power)
 #   Steam Eruption  – not weakened by sun
 #   Struggle Bug    – always a critical hit while the user is below half HP
@@ -46,7 +46,7 @@
 #                     Berserker Horn, Black Magic, Devious Shot, Dragon Jab:
 #                     their effect chance makes the target bleed (031; needs
 #                     New battle effects)
-#   Drench hits     – Hydro Pump (30%), Water Gun (10%): the target gets
+#   Drench hits     – Hydro Pump (10%), Water Gun (10%): the target gets
 #                     drenched (031; needs New battle effects)
 #   Battle AI (both): each new code is scored as the PIF code it works like;
 #     Kinesis on a foe with nothing to lose scores 0. Damage estimate:
@@ -64,13 +64,13 @@ module KIFER
       "KERB05" => "0F0", "KERB06" => "005", "KERB07" => "0C0", "KERB08" => "00A",
       "KERB09" => "115", "KERB10" => "0E9", "KERB11" => "0DD", "KERB12" => "0DD",
       "KERB13" => "110", "KERB14" => "0C9", "KERB15" => "083", "KERB16" => "0CE",
-      "KERB17" => "0C7", "KERB18" => "000", "KERB19" => "00A", "KERB20" => "000",
+      "KERB17" => "043", "KERB18" => "000", "KERB19" => "00A", "KERB20" => "000",
       "KERB21" => "000", "KERB22" => "000", "KERB23" => "0E0", "KERB24" => "0CE",
       "KERB25" => "0C5", "KERB26" => "0C6", "KERB27" => "000", "KERB28" => "000"
     }
     # the battle AI's score where the PIF code's would be wrong: Focus Punch
-    # no longer fails, Sky Attack raises a stat while charging (Skull Bash)
-    AI_AS = BASE.merge("KERB09" => "000", "KERB17" => "0C8")
+    # no longer fails
+    AI_AS = BASE.merge("KERB09" => "000")
     DRAIN = { :MEGADRAIN => 0.75, :PARABOLICCHARGE => 0.25 }
     CHARGE_STATUS = { "KERB25" => :PARALYSIS, "KERB26" => :BURN }
     CODE_OF = {}   # move class => its code (filled below)
@@ -329,13 +329,10 @@ class PokeBattle_Move_KERB16 < PokeBattle_Move_KERB24   # Seismic Toss
   end
 end
 
-class PokeBattle_Move_KERB17 < PokeBattle_TwoTurnMove   # Sky Attack
-  def pbChargingTurnMessage(user, targets)
-    @battle.pbDisplay(_INTL("{1} became cloaked in a harsh light!", user.pbThis))
-  end
-
-  def pbChargingTurnEffect(user, target)
-    user.pbRaiseStatStage(:ATTACK, 1, user) if user.pbCanRaiseStatStage?(:ATTACK, user, self)
+class PokeBattle_Move_KERB17 < PokeBattle_Move_043   # Crush Claw
+  def pbChangeUsageCounters(user, specialUsage)   # as Sunsteel Strike (163)
+    super
+    @battle.moldBreaker = true if !specialUsage
   end
 end
 
@@ -516,15 +513,17 @@ KIFER::Moves.coded(:SECRETPOWER, function_code: "090", chance: 0)      # Hidden 
 KIFER::Moves.coded(:TECHNOBLAST, function_code: "090")
 KIFER::Moves.coded(:SEISMICTOSS, function_code: "KERB16")
 KIFER::Moves.coded(:SELFDESTRUCT, function_code: "KERB23")
-KIFER::Moves.coded(:SKYATTACK, function_code: "KERB17", chance: 0)
+KIFER::Moves.coded(:CRUSHCLAW, function_code: "KERB17")
+KIFER::Moves.coded(:SKYATTACK, function_code: "0C7")   # PIF's own: 30% flinch, high critical-hit ratio
+KIFER::Moves.coded(:BEAKBLAST, function_code: "172", chance: 0)   # PIF's own: burns foes that touch the user while it heats up
 KIFER::Moves.coded(:SKYDROP, function_code: "KERB24")
 KIFER::Moves.coded(:SMELLINGSALT, function_code: "KERB18")
 KIFER::Moves.coded(:STEAMERUPTION, function_code: "KERB19")
 KIFER::Moves.coded(:STRUGGLEBUG, function_code: "KERB20", chance: 0)
 KIFER::Moves.coded(:SYNCHRONOISE, function_code: "KERB21")
 KIFER::Moves.coded(:VICEGRIP, function_code: "KERB22")
-KIFER::Moves.coded(:CRABHAMMER, :DRAGONCLAW, :DRILLPECK, :DRILLRUN, :HORNATTACK, :LEAFBLADE, :NIGHTSLASH,
+KIFER::Moves.coded(:CRABHAMMER, :DRAGONCLAW, :DRILLPECK, :DRILLRUN, :HORNATTACK, :LEAFBLADE, :NIGHTSLASH, :POWERWHIP,
                    :PSYCHOCUT, :SHADOWCLAW, :STONEEDGE, :XSCISSOR, function_code: "KERB27")
 KIFER::Moves.coded(:AQUACUTTER, :BERSERKERHORN, :BLACKMAGIC, :DEVIOUSSHOT, :DRAGONJAB, function_code: "KERB27")   # ER-only (064)
-KIFER::Moves.coded(:HYDROPUMP, function_code: "KERB28", chance: 30)   # ER text: 30% (the ROM data says 0)
+KIFER::Moves.coded(:HYDROPUMP, function_code: "KERB28")
 KIFER::Moves.coded(:WATERGUN, function_code: "KERB28", chance: 10)    # ER text: 10% (the ROM data says 0)

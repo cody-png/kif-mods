@@ -6,8 +6,6 @@
 #                     Electric type until it switches out (Burn Up's way)
 #   Toxic Needles   – hits 2-5 times; 10% poison per hit
 #   Jungle Healing  – the user and its allies heal 1/4 max HP and their status
-#   Diamond Blade   – 10% bleeding and, rolled apart, 10% Stealth Rock on the
-#                     target's side (decided: both)
 #   Last Respects   – +50 power per fainted Pokemon in the user's party
 #   Jagged Punch    – 10% Stealth Rock on the target's side
 #   Barb Barrage    – 30% poison; x1.5 power against a target with a status
@@ -24,7 +22,7 @@
 module KIFER
   module NewMoveFx5
     AI_AS = { "KERD40" => "0ED", "KERD41" => "162", "KERD42" => "0C0", "KERD43" => "0D5",
-              "KERD44" => "000", "KERD45" => "000", "KERD46" => "000", "KERD47" => "005",
+              "KERD45" => "000", "KERD46" => "000", "KERD47" => "005",
               "KERD48" => "00A", "KERD49" => "02D", "KERD50" => "000", "KERD51" => "02F",
               "KERD52" => "013" }
 
@@ -112,19 +110,6 @@ class PokeBattle_Move_KERD43 < PokeBattle_Move   # Jungle Healing
       end
       b.pbCureStatus if b.status != :NONE
     end
-  end
-end
-
-class PokeBattle_Move_KERD44 < PokeBattle_Move   # Diamond Blade
-  def pbAdditionalEffect(user, target)   # the move's own 10%: bleeding
-    return if target.damageState.substitute || !KIFER.feature_on?(:bleeding)
-    target.pbBleed(user) if target.pbCanBleed?(user, false, self)
-  end
-
-  def pbEffectAgainstTarget(user, target)   # its other 10%: Stealth Rock
-    return if target.damageState.unaffected || target.damageState.substitute
-    return if @battle.pbRandom(100) >= 10
-    KIFER::Fx.stealth_rock(@battle, target.pbOwnSide, user)
   end
 end
 
@@ -226,7 +211,7 @@ KIFER::Moves.coded(:SHEDTAIL, function_code: "KERD40")
 KIFER::Moves.coded(:DOUBLESHOCK, function_code: "KERD41")
 KIFER::Moves.coded(:TOXICNEEDLES, function_code: "KERD42")
 KIFER::Moves.coded(:JUNGLEHEALING, function_code: "KERD43")
-KIFER::Moves.coded(:DIAMONDBLADE, function_code: "KERD44")
+KIFER::Moves.coded(:DIAMONDBLADE, function_code: "KERB27")
 KIFER::Moves.coded(:LASTRESPECTS, function_code: "KERD45")
 KIFER::Moves.coded(:JAGGEDPUNCH, function_code: "KERD46")
 KIFER::Moves.coded(:BARBBARRAGE, function_code: "KERD47")

@@ -78,7 +78,7 @@ module KIFER
       :BLAZINGARROW, :WEBSHOT, :DRAKEMISSILE, :HOMINGFLETCH, :DEVIOUSSHOT,
       :TRIPLEARROWS, :SPARKLINGBARRAGE, :BLITZARROW,
       :WATERGUN, :EGGBOMB, :SPIKECANNON, :BARRAGE, :SLUDGEBOMB, :OCTAZOOKA,
-      :ZAPCANNON, :SHADOWBALL, :MISTBALL, :ICEBALL, :WEATHERBALL, :BULLETSEED,
+      :ZAPCANNON, :SHADOWBALL, :MISTBALL, :ICEBALL, :WEATHERBALL, :METEOROPATHBALL, :BULLETSEED,
       :MUDSHOT, :ROCKBLAST, :GYROBALL, :AURASPHERE, :SEEDBOMB, :FOCUSBLAST,
       :ENERGYBALL, :MUDBOMB, :FLASHCANNON, :ROCKWRECKER, :GUNKSHOT, :MAGNETBOMB,
       :ELECTROBALL, :ACIDSPRAY, :SEARINGSHOT, :POLLENPUFF, :ANCHORSHOT,
@@ -147,6 +147,28 @@ module KIFER
       return last && last[0] == user.battle.turnCount && last[1].equal?(user.pokemon)
     end
 
+    # An extra move in the middle of an attack: what the attack did to its
+    # targets is put back after it, and abilities that look at the HP lost
+    # (Berserk, Resilience, Emergency Exit...) see both hits as one drop, once
+    def self.one_drop(battle, targets)
+      before = targets.map { |b| [b, b.pokemon, b.damageState] }
+      hp = {}.compare_by_identity
+      before.each do |b, pkmn, state|
+        hp[pkmn] = state.initialHP
+        b.damageState = state.dup
+        b.damageState.initialHP = nil   # until the extra move picks it as a target
+      end
+      battle.instance_variable_set(:@kifer_d_drop, hp)
+      yield
+    ensure
+      battle.instance_variable_set(:@kifer_d_drop, nil)
+      before.each do |b, pkmn, state|
+        next if !b.pokemon.equal?(pkmn)
+        state.initialHP = b.hp if b.damageState.initialHP && !b.damageState.unaffected
+        b.damageState = state
+      end
+    end
+
     def self.extra_move(user, move_id, target_index, power = nil, once: true)
       battle = user.battle
       return false if user.fainted? || [:SLEEP, :FROZEN].include?(user.status)
@@ -170,6 +192,7 @@ module KIFER
       end
       old_moved   = user.lastRoundMoved
       old_outrage = user.effects[PBEffects::Outrage]
+      pkmn        = user.pokemon
       saved = [user.lastMoveUsed, user.lastMoveUsedType, battle.lastMoveUsed,
                battle.lastMoveUser, battle.moldBreaker, user.currentMove, user.lastMoveFailed]
       user.instance_variable_set(:@kifer_d_in_extra, true)
@@ -180,7 +203,7 @@ module KIFER
       ensure
         user.instance_variable_set(:@kifer_d_in_extra, false)
         user.lastRoundMoved = old_moved
-        user.effects[PBEffects::Outrage] = old_outrage
+        user.effects[PBEffects::Outrage] = old_outrage if user.pokemon.equal?(pkmn)   # not on one a Red Card brought in
         user.lastMoveUsed, user.lastMoveUsedType, battle.lastMoveUsed,
           battle.lastMoveUser, battle.moldBreaker = saved[0..4]
         user.instance_variable_set(:@currentMove, saved[5])
@@ -528,9 +551,24 @@ BattleHandlers::UserAbilityEndOfMove.add(:AFTERSHOCK,
     power = KIFER::BatchD::MAGNITUDE_POWER[mags[battle.pbRandom(mags.length)]]
     battle.pbShowAbilitySplash(user, false, true, KIFER.ability_name(ability))
     battle.pbHideAbilitySplash(user)
-    KIFER::BatchD.extra_move(user, :MAGNITUDE, -1, power)
+    KIFER::BatchD.one_drop(battle, targets) { KIFER::BatchD.extra_move(user, :MAGNITUDE, -1, power) }
   }
 )
+
+class PokeBattle_Battler
+  alias kifer_d_pbEffectsAfterMove pbEffectsAfterMove unless method_defined?(:kifer_d_pbEffectsAfterMove)
+  def pbEffectsAfterMove(user, targets, move, numHits)
+    hp = @battle.instance_variable_get(:@kifer_d_drop)   # one_drop
+    targets.each { |b| b.damageState.initialHP = hp[b.pokemon] if hp[b.pokemon] } if hp
+    kifer_d_pbEffectsAfterMove(user, targets, move, numHits)
+    return if !hp || !move.damagingMove?
+    targets.each do |b|   # that drop is used up: a Red Card's switch-in can attack in between
+      next if b.damageState.unaffected
+      hp.delete(b.pokemon)
+      b.damageState.initialHP = b.hp
+    end
+  end
+end
 
 #-------------------------------------------------------------------------------
 # Intoxicate – Normal moves become Poison; Poison moves get STAB, or (for a

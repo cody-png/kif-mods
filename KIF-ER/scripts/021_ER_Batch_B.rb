@@ -14,7 +14,7 @@
 #   Rampage          – no recharge turn after a move that KOs
 #   Overwhelm        – its Dragon moves hit Fairy types for normal damage;
 #                      Intimidate and Scare don't affect it
-#   Majestic Moth    – on entry: +1 to its highest stat (stages counted)
+#   Majestic Moth    – on entry: +1 to the higher of Defense and Sp. Def
 #   Ground Shock     – its Electric moves hit Ground types for x0.5
 #   Power Spot       – allies' moves x1.3 power (not its own)
 #   Bad Luck         – it and its ally can't be crit; moves aimed at them have
@@ -322,9 +322,9 @@ BattleHandlers::DamageCalcUserAbility.add(:AMPLIFIER,
 #-------------------------------------------------------------------------------
 BattleHandlers::UserAbilityEndOfMove.add(:RAMPAGE,
   proc { |ability, user, targets, move, battle|
-    next if user.effects[PBEffects::HyperBeam] <= 0
     next unless targets.any? { |b| b.damageState.fainted }
     user.effects[PBEffects::HyperBeam] = 0
+    KIFER.locks_aside(user).each { |l| l.delete(PBEffects::HyperBeam) }   # an extra move got the KO
   }
 )
 
@@ -423,11 +423,12 @@ class PokeBattle_Battler
 end
 
 #-------------------------------------------------------------------------------
-# Majestic Moth – on entry: +1 to its highest stat (stages counted)
+# Majestic Moth – on entry: +1 to the higher of Defense and Sp. Def (stages
+# counted; a tie is Defense)
 #-------------------------------------------------------------------------------
 BattleHandlers::AbilityOnSwitchIn.add(:MAJESTICMOTH,
   proc { |ability, battler, battle|
-    stat = KIFER::BatchD.highest_stat(battler)
+    stat = KIFER::BatchD.highest_stat(battler, [:DEFENSE, :SPECIAL_DEFENSE])
     next if !battler.pbCanRaiseStatStage?(stat, battler)
     battler.pbRaiseStatStageByAbility(stat, 1, battler, true, KIFER.ability_name(ability))
   }

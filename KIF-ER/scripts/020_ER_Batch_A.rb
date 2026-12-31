@@ -97,6 +97,16 @@ module KIFER
       end
     end
 
+    # The foe's lower defense and its stage. Raises don't count when the hit
+    # ignores them (critical hits, Chip Away's code, Unaware, Keen Eye)
+    def self.lower_defense(user, target, move)
+      blind = target.damageState.critical || (move && move.function == "0A9") ||
+              user.hasActiveAbility?(:UNAWARE) || (KIFER::ERVersions.on? && user.hasActiveAbility?(:KEENEYE))
+      max = blind ? 0 : 6
+      low = KIFER::BatchD.staged(target, :SPECIAL_DEFENSE, max) < KIFER::BatchD.staged(target, :DEFENSE, max)
+      return low ? [target.spdef, target.stages[:SPECIAL_DEFENSE] + 6] : [target.defense, target.stages[:DEFENSE] + 6]
+    end
+
     # Defense stat and stage after Power Fists / Elude / Blur, Exploit
     # Weakness and Grip Pincer
     def self.defense_stats(user, target, stat, stage, move = nil)
@@ -104,8 +114,7 @@ module KIFER
       s = move && move.instance_variable_get(:@kifer_def_stat)
       stat, stage = ((s == :SPEED) ? target.speed : target.spdef), target.stages[s] + 6 if s
       if target.status != :NONE && user.hasActiveAbility?(:EXPLOITWEAKNESS)
-        low = KIFER::BatchD.staged(target, :SPECIAL_DEFENSE) < KIFER::BatchD.staged(target, :DEFENSE)
-        stat, stage = low ? [target.spdef, target.stages[:SPECIAL_DEFENSE] + 6] : [target.defense, target.stages[:DEFENSE] + 6]
+        stat, stage = lower_defense(user, target, move)
       end
       if target.effects[PBEffects::Trapping] > 0 && user.hasActiveAbility?(:GRIPPINCER)
         stage = 6

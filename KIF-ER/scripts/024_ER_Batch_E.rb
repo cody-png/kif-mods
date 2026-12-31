@@ -581,6 +581,10 @@ BattleHandlers::EOREffectAbility.add(:TOXICSPILL,
 class PokeBattle_Battler
   alias kifer_e_pbUseMoveSimple pbUseMoveSimple unless method_defined?(:kifer_e_pbUseMoveSimple)
   def pbUseMoveSimple(moveID, target = -1, idxMove = -1, specialUsage = true)
+    # Dancer: the dance, not the move its user is locked into (008)
+    if @effects[PBEffects::Dancer]
+      return KIFER.without_locks(self) { kifer_e_pbUseMoveSimple(moveID, target, idxMove, specialUsage) }
+    end
     if !@battle.futureSight || !GameData::Move.exists?(moveID)
       return kifer_e_pbUseMoveSimple(moveID, target, idxMove, specialUsage)
     end

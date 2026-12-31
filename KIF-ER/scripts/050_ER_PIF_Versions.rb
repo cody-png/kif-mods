@@ -61,8 +61,8 @@
 #   Immunity           – also takes x0.5 damage from Poison moves
 #   Magma Armor        – also takes x0.7 damage from Water and Ice moves
 #   Levitate           – also Flying moves x1.25
-#   Illuminate         – accuracy x1.2, and its hits remove the target's Ghost
-#                      type (PIF's Illuminate does nothing in battle)
+#   Illuminate         – accuracy x1.2, unhindered by fog (030) (PIF's
+#                      Illuminate does nothing in battle)
 #   Inner Focus        – also Focus Blast never misses
 #   Oblivious, Own Tempo, Inner Focus, Scrappy – also immune to Intimidate and
 #                      Scare; with Vital Spirit also immune to Taunt
@@ -71,7 +71,8 @@
 #                      infatuation)
 #   Triage             – also drain moves (PIF counts them from generation 6);
 #                      still only moves that restore HP
-#   Keen Eye           – also accuracy x1.2
+#   Keen Eye           – also accuracy x1.2, and its moves ignore the target's
+#                      Defense and Sp. Def raises
 #   Hyper Cutter       – also blocks Sp. Atk drops; contact moves +1 crit stage
 #   Shield Dust        – also immune to entry hazards and powder moves
 #   Water Veil         – also Aqua Ring on entry
@@ -103,7 +104,7 @@
 #   Corrosion          – also Poison moves are super effective on Steel
 #   Normalize          – also x1.1 power; Normal moves ignore resistances (not
 #                      immunities). PIF is generation 5, so it had no boost.
-#   Healer             – also cures itself when no ally needs it
+#   Healer             – 50% for itself and 50% for each ally, rolled apart
 #   Prankster          – its boosted status moves fail on Dark-type foes (PIF
 #                      only does this from generation 7)
 #   Anticipation       – also dodges the first super effective hit it gets in
@@ -227,9 +228,21 @@ module KIFER
 
     # Elite Redux versions are on: Innates on and "Ability versions" = Elite Redux
     def self.on?
+      return true if @forced
       return KIFER.er_versions?
     rescue StandardError
       return false
+    end
+
+    # An ER-only ability made of PIF abilities (088) keeps their ER versions
+    def self.forced
+      old = @forced
+      @forced = true
+      begin
+        return yield
+      ensure
+        @forced = old
+      end
     end
 
     # Replaces the handlers of ids in hash: while on, the ER block runs (no
@@ -248,7 +261,8 @@ module KIFER
     end
 
     def self.splash(battler, ability)
-      battler.battle.pbShowAbilitySplash(battler, false, true, KIFER.ability_name(ability))
+      name = KIFER.ability_name(KIFER::BatchO.shown_id(battler, ability))
+      battler.battle.pbShowAbilitySplash(battler, false, true, name)
     end
 
     def self.hide(battler)
@@ -586,6 +600,38 @@ module KIFER
   end
 end
 
+#-------------------------------------------------------------------------------
+# Keen Eye: its moves ignore the target's Defense / Sp. Def raises (not a raised
+# Speed standing in for them: Elude, Blur)
+#-------------------------------------------------------------------------------
+module KIFER
+  module ERVersions
+    def self.keen_eye_stage(move, user, target, stage)
+      return stage if stage <= 6 || !on? || !KIFER::BatchH.has?(user, :KEENEYE)
+      return stage if KIFER::BatchH.speed_defense?(move, user, target)
+      return stage if KIFER::Specials2.blocks?(user, target)   # Wonder Skin, Fort Knox: as with Unaware
+      return 6
+    end
+  end
+end
+
+class PokeBattle_Move
+  alias kifer_p_pbGetDefenseStats pbGetDefenseStats unless method_defined?(:kifer_p_pbGetDefenseStats)
+  def pbGetDefenseStats(user, target)
+    stat, stage = kifer_p_pbGetDefenseStats(user, target)
+    return stat, KIFER::ERVersions.keen_eye_stage(self, user, target, stage)
+  end
+end
+
+# Psyshock and co. have their own defense stat
+class PokeBattle_Move_122
+  alias kifer_p_122_pbGetDefenseStats pbGetDefenseStats unless method_defined?(:kifer_p_122_pbGetDefenseStats)
+  def pbGetDefenseStats(user, target)
+    stat, stage = kifer_p_122_pbGetDefenseStats(user, target)
+    return stat, KIFER::ERVersions.keen_eye_stage(self, user, target, stage)
+  end
+end
+
 unless defined?(KIFER::ERVersions::DONE)
   KIFER::ERVersions::DONE = true
 
@@ -911,21 +957,6 @@ unless defined?(KIFER::ERVersions::DONE)
     KIFER::ERVersions.damp(user, target, ability)
   end
 
-  # Illuminate: its hits remove the target's Ghost type
-  KIFER::ERVersions.wrap(BattleHandlers::UserAbilityOnHit, :ILLUMINATE) do |ability, user, target, move, battle|
-    next if target.fainted? || !target.pbHasType?(:GHOST)
-    types = target.pbTypes(true) - [:GHOST]
-    KIFER::ERVersions.splash(user, ability)
-    if types.empty?
-      target.pbChangeTypes(:NORMAL)
-    else
-      target.pbChangeTypes(types[0])
-      target.kif_set_types(types)
-    end
-    battle.pbDisplay(_INTL("{1} lost its {2} type!", target.pbThis, GameData::Type.get(:GHOST).name))
-    KIFER::ERVersions.hide(user)
-  end
-
   # -ate abilities on a user of that type: 10% status with those moves
   { :PIXILATE => [:FAIRY, :ATTRACT], :GALVANIZE => [:ELECTRIC, :PARALYSIS],
     :REFRIGERATE => [:ICE, :FROSTBITE] }.each do |id, (t, status)|
@@ -1026,14 +1057,14 @@ unless defined?(KIFER::ERVersions::DONE)
   KIFER::ERVersions.wrap(BattleHandlers::StatusImmunityAbility, :LEAFGUARD)
 
   KIFER::ERVersions.wrap(BattleHandlers::EORHealingAbility, :HEALER) do |ability, battler, battle|
-    # ER: "2 separate checks for each Pokemon": 30% for itself and for each ally
+    # 50% for itself and for each ally, rolled apart
     battler.eachAlly do |b|
-      next if b.status == :NONE || battle.pbRandom(100) >= 30
+      next if b.status == :NONE || battle.pbRandom(100) >= 50
       KIFER::ERVersions.splash(battler, ability)
       b.pbCureStatus(true)
       KIFER::ERVersions.hide(battler)
     end
-    KIFER::ERVersions.cure(battler, ability) if battler.status != :NONE && battle.pbRandom(100) < 30
+    KIFER::ERVersions.cure(battler, ability) if battler.status != :NONE && battle.pbRandom(100) < 50
   end
 
   KIFER::ERVersions.wrap(BattleHandlers::EOREffectAbility, :BADDREAMS) do |ability, battler, battle|

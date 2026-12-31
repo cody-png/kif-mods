@@ -57,10 +57,18 @@ module Megas
       want = holders.any? { |h| h.equal?(pk) } ? available(pk, :mega) : nil
       want ||= current(pk) if permanent? && pk.primal? && pk.hp > 0 && current(pk) == available(pk, :primal)
       form = pk.instance_variable_get(:@megas_form)   # also a stale one (the species changed under it)
-      next if current(pk) == want && (want || !form)
+      if current(pk) == want && (want || !form)
+        refresh_stats(pk) if want   # an update may have changed this Mega's stats
+        next
+      end
       pk.makeUnmega if form
       pk.makeMega if want
     end
+  end
+
+  def self.refresh_stats(pk)
+    pk.calc_stats
+    pk.hp = 1 if pk.hp < 1   # only called for one that can fight
   end
 
   # Can this Mega be used now? An Elite Redux Mega needs KIF:ER on and one of

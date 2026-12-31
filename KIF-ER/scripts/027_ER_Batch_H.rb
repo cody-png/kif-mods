@@ -29,7 +29,7 @@
 #   Aquatic         – on entry: adds the Water type
 #   North Wind      – on entry: Aurora Veil on its side for 3 turns (5 with
 #                     Light Clay), if it isn't up already; no hail damage
-#   Two Step        – after it uses a dance move: a 50 power Revelation Dance
+#   Two Step        – after it uses a dance move: a 40 power Revelation Dance
 #   Elude           – hit by a non-contact move: its Speed is used in place of
 #                     Defense / Sp. Def (raw Speed and its stages; Choice Scarf
 #                     doesn't count)
@@ -75,7 +75,8 @@ module KIFER
       :HORNATTACK, :FURYATTACK, :HORNDRILL, :PECK, :DRILLPECK, :MEGAHORN,
       :POISONJAB, :DRILLRUN, :HORNLEECH, :SMARTSTRIKE, :PSYCHOCUT, :SHOCKINGJAB,
       :AQUABASH, :JAGGEDHORNS, :PSYBLADE, :HYPERDRILL, :PSYSHIELDBASH,
-      :SMOLDERBASH, :DRAGONJAB, :ICICLEIMPALE, :FIREGLAIVE, :BERSERKERHORN
+      :SMOLDERBASH, :DRAGONJAB, :ICICLEIMPALE, :FIREGLAIVE, :BERSERKERHORN,
+      :CHEAPSTAB, :GHOULISHGORE
     ].freeze
 
     # Moves Weather Control stops. Moves PIF doesn't have are never used.
@@ -83,7 +84,7 @@ module KIFER
     # not ER's weather flag.
     WEATHER_MOVES = [
       :THUNDER, :SOLARBEAM, :SOLARBLADE, :HURRICANE, :BLIZZARD, :SILVERWIND,
-      :WEATHERBALL, :BLEAKWINDSTORM, :WILDBOLTSTORM, :SANDSEARSTORM,
+      :WEATHERBALL, :METEOROPATHBALL, :BLEAKWINDSTORM, :WILDBOLTSTORM, :SANDSEARSTORM,
       :SPRINGTIDESTORM, :SHEERCOLD, :FIREPLEDGE, :WATERPLEDGE, :GRASSPLEDGE
     ].freeze
 
@@ -178,7 +179,7 @@ module KIFER
       battle.pbHideAbilitySplash(battler)
     end
 
-    # Two Step: a 50 power Revelation Dance after a dance move
+    # Two Step: a 40 power Revelation Dance after a dance move
     def self.two_step(user, choice)
       battle = user.battle
       return if user.instance_variable_get(:@kifer_h_twostep)
@@ -464,12 +465,12 @@ class PokeBattle_TwoTurnMove
 end
 
 #-------------------------------------------------------------------------------
-# Two Step – the follow-up Revelation Dance has 50 power
+# Two Step – the follow-up Revelation Dance has 40 power
 #-------------------------------------------------------------------------------
 class PokeBattle_Move_169
   alias kifer_h_169_pbBaseDamage pbBaseDamage unless method_defined?(:kifer_h_169_pbBaseDamage)
   def pbBaseDamage(baseDmg, user, target)
-    return 50 if user.instance_variable_get(:@kifer_h_twostep)
+    return 40 if user.instance_variable_get(:@kifer_h_twostep)
     return kifer_h_169_pbBaseDamage(baseDmg, user, target)
   end
 end

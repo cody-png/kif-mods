@@ -21,7 +21,7 @@
 #   Mystical Power, Banished Power – the user's highest of Attack, Defense,
 #                      Sp. Atk and Sp. Def +1
 #   Mirage Slam      – sets a 40 power Future Sight on the target
-#   Make It Rain     – hits both foes; the user's Sp. Atk -1; coins (Pay Day)
+#   Make It Rain     – hits both foes; the user's Sp. Atk -2; coins (Pay Day)
 #   Hydro Steam      – x1.5 in sun instead of halved (Super Hot Flame's way)
 #   Dynamax Cannon   – double damage against a Mega
 #   Burning Jealousy – 50% burn against a target with any raised stat
@@ -259,7 +259,7 @@ class PokeBattle_Move_KERE14 < PokeBattle_Move   # Make It Rain
     @battle.field.effects[PBEffects::PayDay] += 5 * user.level if user.pbOwnedByPlayer?
     return if user.fainted?
     @battle.pbDisplay(_INTL("Coins were scattered everywhere!")) if user.pbOwnedByPlayer?
-    user.pbLowerStatStage(:SPECIAL_ATTACK, 1, user) if user.pbCanLowerStatStage?(:SPECIAL_ATTACK, user, self)
+    user.pbLowerStatStage(:SPECIAL_ATTACK, 2, user) if user.pbCanLowerStatStage?(:SPECIAL_ATTACK, user, self)
   end
 end
 

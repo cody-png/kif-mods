@@ -47,7 +47,10 @@ class PokeBattle_Battler
       # Chlorophyll, Imposing Wings for Levitate...): KIFER.counts_as
       alt = KIFER.wholes_of(check_ability)
       return false if alt.nil?
-      return true if kifer_hasActiveAbility?(alt, ignore_fainted, mold_broken)
+      if kifer_hasActiveAbility?(alt, ignore_fainted, mold_broken)
+        @kifer_inline = nil
+        return true
+      end
       hit = KIFER.innate_match(self, alt, ignore_fainted)
     end
     @kifer_inline = hit if hit

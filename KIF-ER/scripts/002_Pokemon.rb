@@ -3,7 +3,7 @@
 #   Non-fusion: its species' 3 innates.
 #   Fusion: 3 of its head's and body's 6, picked at random the first time and
 #   kept on the Pokémon (@kifer_picked). Kept through
-#   evolution; picked again once a pick isn't in the fusion's 6 any more.
+#   evolution; only a pick that isn't in the fusion's 6 any more is drawn again.
 #   Plain Ruby data, so saves load without the mod.
 #   Triple fusion: 3 of its three Pokémon's 9, the same way.
 #===============================================================================
@@ -150,12 +150,23 @@ module KIFER
       # from the personal ID: a trainer's fusion is rebuilt every fight and KIF's
       # trainer rolls restore that ID, so it gets the same innates on a retry
       rng = Random.new(pkmn.personalID.to_i)
-      idxs ||= (0...pool.length).to_a.sample([3, pool.length].min, random: rng).sort
+      idxs ||= draw_places(picked, at, pool, rng)
       picked = idxs.map { |i| pool[i] }                   # keep the pool's order
       pkmn.instance_variable_set(:@kifer_picked, picked)
       pkmn.instance_variable_set(:@kifer_picked_at, idxs)
     end
     return picked.dup
+  end
+
+  # The places of the picks still in `pool`, the rest drawn at random
+  def self.draw_places(picked, at, pool, rng)
+    left = (0...pool.length).to_a
+    kept = (picked || []).each_with_index.map do |a, n|
+      own = at.is_a?(Array) ? at[n] : nil
+      i = left.include?(own) && pool[own] == a ? own : left.find { |k| pool[k] == a }
+      left.delete(i)
+    end.compact
+    return (kept + left.sample([3, pool.length].min - kept.length, random: rng)).sort
   end
 
   # Where each of a fusion's picked innates sits in its pool (0-2 head, 3-5

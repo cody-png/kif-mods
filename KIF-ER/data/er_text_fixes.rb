@@ -63,8 +63,15 @@ module KIFER
     :BADDREAMS => {
       :short => "Sleeping foes lose 1/4 of max HP at the end of each turn."
     },
+    :BEACHBALL => {
+      :short => "Take 0.5x dmg and +1 Speed when hit by Normal-type moves.",
+      :full => "Takes half damage from Normal-type moves, and being hit by one raises Speed by one stage."
+    },
     :BELCH => {
       :desc => "A damaging belch. Usable only after the user has eaten a held Berry."
+    },
+    :BIGAPPLE => {
+      :full => "Multi-Headed: attacks 2-3 times per move based on number of heads. Two-headed Pokemon strike twice (2nd hit does 25%), three-headed ones three times (2nd hit does 20%, 3rd does 15%).\n\nSelf Sufficient: recovers 1/16 of max HP at the end of each turn."
     },
     :BLASTBURN => {
       :desc => "A huge explosion. Usable every other turn. Uses highest attack."
@@ -79,14 +86,11 @@ module KIFER
     :BREAKWATER => {
       :full => "Boosts Speed by 50% during rain. Takes 30% less damage from attacks that hit before it has moved that turn, including the turn it switches in."
     },
-    :BUGBUZZ => {
-      :desc => "A harsh sound wave from the user. 10% chance to drop foe's Sp. Def."
-    },
     :BULLDOZE => {
       :desc => "A mighty stomp which hits everyone around the user and lowers Speed."
     },
     :CHANDELIER => {
-      :full => "Illuminate: Boosts the user's accuracy by 1.2x. Removes Ghost-type from the target when landing an attack.\n\nPyromancy: Multiplies the burn chance of all moves by 5x. Does not interact with Flame Body."
+      :full => "Illuminate: Boosts the user's accuracy by 1.2x. Ignores the negative effects of fog.\n\nPyromancy: Multiplies the burn chance of all moves by 5x. Does not interact with Flame Body."
     },
     :CHARGE => {
       :desc => "Boosts the next Electric move the user uses. Also raises its Sp. Def."
@@ -139,6 +143,9 @@ module KIFER
       :short => "30% chance to disable a move that hits this Pokemon.",
       :full => "The user has a 30% chance to disable the attacker's move for 4 turns when hit by an attack. The disabled move cannot be selected until the effect wears off."
     },
+    :CURSEDDOLL => {
+      :full => "Bad Omen: opponents always deal their minimum damage roll, and critical hits against this Pokemon deal only 25% of their normal damage.\n\nFearless: immune to fear and enemy stat drops. Takes half damage from Ghost-type moves."
+    },
     :CUTECHARM => {
       :full => "On contact (attacking or being hit), has a 50% chance to infatuate the other Pokemon, ignoring gender. Its Attack and Special Attack are halved against this Pokemon."
     },
@@ -147,6 +154,9 @@ module KIFER
     },
     :DARKESTLARIAT => {
       :desc => "The user swings both arms to hit the foe, ignoring any stat changes."
+    },
+    :DAVINCI => {
+      :full => "Adds the Flying type to the user's types. Takes no damage from wind moves, which raise its highest attacking stat by one stage instead; Tailwind does the same."
     },
     :DEADPOWER => {
       :full => "Boosts the user's Attack stat by 50% and has a 20% chance to inflict curse on contact moves. Curse inflicts 25% max HP damage per turn until the cursed Pokemon switches out or faints. The Attack boost is multiplicative with other damage boosts."
@@ -207,6 +217,15 @@ module KIFER
     :EARLYBIRD => {
       :full => "Allows the user to wake up from sleep about twice as fast. Its sleep counter is halved (rounded down) when it falls asleep."
     },
+    :ECHOLOCATION => {
+      :full => "In fog, deals 20% more damage and never misses. Ignores the negative effects of fog."
+    },
+    :ECTOPLASM => {
+      :full => "Boosts the highest attacking stat by 50% in fog. Ignores the negative effects of fog."
+    },
+    :ELECTRICCURRENT => {
+      :full => "Static: 30% chance to paralyze on contact, 10% without contact, when attacking or when hit.\n\nGrip Pincer: contact moves have a 50% chance to trap the target for 4-5 turns (7 with Grip Claw). Trapped targets take 1/8 max HP damage each turn, and the user's moves against them always hit and ignore defensive stat changes."
+    },
     :ELECTRIFY => {
       :desc => "Makes the foe's move this turn Electric-type. Fails if it already moved."
     },
@@ -233,14 +252,20 @@ module KIFER
     :ENLIGHTENED => {
       :full => "Converts all Normal-type moves to Psychic-type. If the user is Psychic-type its Psychic-type moves have a 10% confusion chance, otherwise it gains Psychic STAB. Focus Blast never misses. Unaffected by flinch, Intimidate, or Scare."
     },
+    :ETHEREALRUSH => {
+      :full => "Boosts Speed by 50% in fog. Ignores the negative effects of fog."
+    },
     :EVAPORATE => {
       :full => "Evaporate negates all damage from Water-type moves and sets Mist for 5 turns on the user's side when hit by Water moves. Mist protects the entire team from stat reductions caused by others, not self drops."
     },
+    :FAEDOMAIN => {
+      :full => "Misty Surge: creates Misty Terrain on entry, lasting 8 turns (12 with Terrain Extender).\n\nAroma Veil: protects the user and its allies from infatuation, Heal Block, Disable, Taunt, Encore and Torment."
+    },
+    :FEARLESS => {
+      :full => "Immune to fear and to stat drops from foes. Takes half damage from Ghost-type moves."
+    },
     :FIELDEXPLORER => {
       :full => "Boosts the power of field moves by 50%: Cut, Fly, Surf, Strength, Waterfall, Dive, Rock Climb, Whirlpool, Flash, Dig, (Zen) Headbutt, Hidden/Secret Power, Steel Roller, Ice Spinner, and Triple Dive."
-    },
-    :FIREBLAST => {
-      :desc => "The foe is hit with an intense flame. It has a 30% burn chance."
     },
     :FLAMEBURST => {
       :desc => "Foe's ally also loses 1/4 of its HP. +1 priority. Mega Launcher boost."
@@ -248,6 +273,9 @@ module KIFER
     :FLAMECOAT => {
       :short => "Non-Fire foes lose 1/8 max HP at the end of every turn.",
       :full => "While on the field, non-Fire foes lose 1/8 of their max HP at the end of every turn."
+    },
+    :FLAREBOOST => {
+      :full => "Raises Special Attack by 50% when burned. Negates burn damage. Burns itself in fog. Ignores the negative effects of fog."
     },
     :FLEURCANNON => {
       :desc => "A strong beam. Harshly lowers the user's SpAtk. Mega Launcher boost."
@@ -262,7 +290,52 @@ module KIFER
       :desc => "A 2-turn move. Use it to fly to any known town. Field-based."
     },
     :FOCUSBLAST => {
-      :desc => "Mental power is unleashed. 65% chance to lower foe's SpDef. Mega Launcher boost."
+      :desc => "Mental power is unleashed. 10% chance to lower foe's SpDef. Mega Launcher boost."
+    },
+    :FOGGYEYE => {
+      :full => "In fog, boosts Ghost-type moves by 50% and halves the damage of Ghost-type moves taken. Ignores the negative effects of fog."
+    },
+    :GHOULISHGORE => {
+      :desc => "A horn encased in ghostly energy strikes with all its might. Ignores abilities. Horn based."
+    },
+    :HEALER => {
+      :full => "50% chance at the end of each turn to cure the user's status, and a separate 50% for its ally in a double battle."
+    },
+    :HYDROPUMP => {
+      :desc => "Blasts with a massive amount of water. 10% drench chance. Mega Launcher boost."
+    },
+    :ILLUMINATE => {
+      :full => "Boosts the user's accuracy by 1.2x. Ignores the negative effects of fog."
+    },
+    :KEENEYE => {
+      :full => "Prevents accuracy drops. All moves gain a 1.2x accuracy boost and ignore the target's Defense and Sp. Def raises."
+    },
+    :LOWVISIBILITY => {
+      :full => "Summons Eerie Fog on entry, lasting 8 turns (12 with Smoke Ball). Ignores the negative effects of fog."
+    },
+    :MAJESTICMOTH => {
+      :full => "On entry, raises the higher of Defense and Sp. Def by one stage."
+    },
+    :MAKEITRAIN => {
+      :desc => "Throws a mass of coins at both foes. Harshly lowers the user's SpAtk. Money is earned."
+    },
+    :MONSTERMASH => {
+      :full => "Casts Trick-or-Treat on entry, adding the Ghost type to the target until it switches out. Ignores the negative effects of fog."
+    },
+    :PARASITICSPORES => {
+      :full => "Gains parasitic spores on entry. Each turn, affected Pokemon lose 1/8 max HP (Grass types are immune). Contact moves spread the spores to the target. They last until the holder switches out."
+    },
+    :POWERWHIP => {
+      :desc => "Violently lashes the foe with vines or tentacles. 30% bleed chance. Hammer based."
+    },
+    :RESTINPEACE => {
+      :full => "Restores 1/8 of max HP at the end of each turn in fog. Ignores the negative effects of fog."
+    },
+    :SHALLOWGRAVE => {
+      :full => "Once per battle, after fainting while fog is active, the user revives at 25% max HP when you send out your next party member. This still activates when the user faints on the last turn of fog being active. Ignores the negative effects of fog."
+    },
+    :SHATTERNOTE => {
+      :desc => "A chilly sound that bursts through anything. 30% frostbite chance."
     },
     :FORECAST => {
       :short => "Castform changes form with the weather.",
@@ -366,9 +439,6 @@ module KIFER
     :MAGMAEATER => {
       :full => "When the user knocks out an opponent with a direct hit, it immediately recovers 25% of its maximum HP. Fire-type moves are super effective against Rock-types instead of resisted."
     },
-    :MAJESTICMOTH => {
-      :full => "Majestic Moth raises the user's highest current stat (not HP) by 1 stage when it enters battle."
-    },
     :MEGALAUNCHER => {
       :short => "Boosts Beam/Pump/Cannon/Shot/Gun/Pulse, etc. moves by 1.3x.",
       :full => "Boosts pulse, aura, beam, pump, cannon and shot moves by 30%. Ball moves are not boosted."
@@ -447,7 +517,7 @@ module KIFER
 Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative with other damage reduction sources."
     },
     :OVERCAST => {
-      :full => "Low Visibility: Summons Eerie Fog upon entry, lasting 8 turns (12 with Smoke Ball). Fog reduces stat buffs from non-Ghost/Psychic-types by 1 each turn, halves weather-based recovery, grants Ghost/Psychic-types +20% damage reduction from moves, and turns all Curses into the Ghost-type Curse.\n\nFrosty Presence: Uses Mist on entry."
+      :full => "Low Visibility: Summons Eerie Fog upon entry, lasting 8 turns (12 with Smoke Ball). Fog reduces stat buffs from non-Ghost/Psychic-types by 1 each turn, halves weather-based recovery, grants Ghost/Psychic-types +20% damage reduction from moves, and turns all Curses into the Ghost-type Curse. This Pokemon ignores the negative effects of fog.\n\nFrosty Presence: Uses Mist on entry."
     },
     :OWNTEMPO => {
       :short => "Immune to confusion, Intimidate, Scare and Taunt.",
@@ -548,9 +618,6 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
     :SHADOWSHIELD => {
       :short => "At full HP, halves damage taken from attacks."
     },
-    :SHALLOWGRAVE => {
-      :full => "Once per battle, after fainting while fog is active, the user revives at 25% max HP when you send out your next party member. This still activates when the user faints on the last turn of fog being active."
-    },
     :SHATTEREDARMOR => {
       :full => "Battle Armor: Incoming damage is reduced by 20% (x0.8), multiplicative with other damage reduction. Additionally, critical hits are blocked, functioning as regular hits and not activating on-crit effects like To The Bone's bleed.\n\nScrapyard: Sets a layer of Spikes on the opponent's side when the user is successfully hit by a contact move. Each layer damages switching grounded Pokemon by 12.5%, 16.7%, or 25% of max HP for 1-3 layers respectively. Each hit of a multihitting attack sets a layer."
     },
@@ -560,7 +627,6 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
     :SIGHTINGSYSTEM => {
       :short => "Moves always hit. Moves under 80% accuracy get -3 priority."
     },
-    # only Megas uses this id (Mega Absol Z), and its boost is 1.5x
     :SHARPNESS => {
       :short => "Boosts the power of slashing moves by 1.5x.",
       :full => "Sharpness boosts all slashing attacks by 50%."
@@ -575,13 +641,20 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
       :desc => "Immobilizes and then slams the foe. Deals damage and triggers hazards. Throw-based."
     },
     :SMOKEYMANEUVERS => {
-      :short => "Moves aimed at it are 25% less accurate in fog."
+      :short => "Moves aimed at it are 25% less accurate in fog. Ignore fog negatives.",
+      :full => "In fog, moves aimed at the user are 25% less accurate. Ignores the negative effects of fog."
+    },
+    :SNAILSHELL => {
+      :full => "Gooey: attackers that make contact lose one stage of Speed, once per hit.\n\nShell Armor: takes 20% less damage and can't be hit by critical hits."
     },
     :SNOWCLOAK => {
       :full => "Evasion is boosted by 1.25x under hail. Immune to hail damage."
     },
     :SNOWWARNING => {
       :full => "Summons hailstorm for 8 turns (12 with Icy Rock) on entry. Damages non-Ice types by 1/16 HP per turn. With KIF's Modern Hail option on, Ice types get 1.5x Defense against physical moves in hail. Halves the effectiveness of sun related moves."
+    },
+    :SNUGGIE => {
+      :full => "Cute Charm: contact, by either side, has a 50% chance to infatuate the other Pokemon.\n\nFur Coat: halves the damage taken from physical moves."
     },
     :SPEEDFORCE => {
       :short => "Physical contact moves use 20% of its Speed stat additionally.",
@@ -611,6 +684,9 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
     },
     :SUPERHOTGOO => {
       :full => "When hit by a contact move, has a 30% chance to burn the attacker and lowers the attacker's Speed by one stage."
+    },
+    :SURPRISE => {
+      :full => "In fog, counters priority moves with Astonish, a 40 BP Ghost-type attack that comes out first and always flinches. Ignores the negative effects of fog."
     },
     :TAG => {
       :full => "When an enemy attempts to switch out, automatically hits it with a 20 BP Pursuit before it leaves. Does not work while asleep or frozen."
@@ -663,6 +739,9 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
       :short => "Trick Room on entry for 3 turns, or ends it if already up.",
       :full => "Sets up Trick Room on entry, lasts 3 turns. If Trick Room is already up, ends it instead."
     },
+    :TWOSTEP => {
+      :full => "After using a dance move, follows up with a 40 BP Revelation Dance, which matches the user's primary type."
+    },
     :UNNERVE => {
       :short => "Foes can't eat Berries.",
       :full => "Prevents all opposing Pokemon from eating Berries."
@@ -703,6 +782,9 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
     :WONDERSCALE => {
       :full => "At the end of each turn, there's a 30% chance for the user to cure status conditions afflicted on them. Immune to all damage boosting ability effects from opponents, other than Parental Bond, Familia Bond and Multi-Headed."
     },
+    :WRESTLESHOWMAN => {
+      :full => "Flying Press and Sky Attack gain 10 BP and inflict Taunt."
+    },
     :XSCISSOR => {
       :desc => "Slashes with crossed claws. High crit. 10% bleed chance. Sharpness boost."
     },
@@ -719,7 +801,7 @@ Shadow Shield: Halves damage from all attacks when at full HP. Multiplicative wi
 
   TEXT_FIXES.each do |id, fields|
     fields.each do |key, value|
-      entry = key == :desc ? MOVES[id] : ABILITY_TEXT[id]
+      entry = key == :desc ? (MOVES[id] || ER_ONLY_MOVES[id]) : ABILITY_TEXT[id]
       entry[key] = value if entry
     end
   end

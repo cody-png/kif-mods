@@ -22,6 +22,10 @@
 #       for this weather
 #     - only starts while the "New battle effects" setting is On
 #
+#   Unhindered by fog (no boost drain, Synthesis and co. heal 1/2, Harvest
+#   works): every ability below, Foggy Eye, Monster Mash, and in their ER
+#   versions Illuminate and Flare Boost
+#
 #   Low Visibility  – on entry: sets fog
 #   Smokey Maneuvers – in fog: moves aimed at it have 25% less accuracy
 #   Echolocation    – in fog: its moves never miss and do 20% more damage
@@ -57,6 +61,12 @@ module KIFER
     TURNS_SMOKE_BALL = 12
     PRIMAL           = [:HarshSun, :HeavyRain, :StrongWinds]
 
+    # Abilities that ignore fog's negative effects
+    UNHINDERED     = [:LOWVISIBILITY, :SMOKEYMANEUVERS, :ECHOLOCATION, :ECTOPLASM,
+                      :ETHEREALRUSH, :RESTINPEACE, :SURPRISE, :SHALLOWGRAVE,
+                      :MONSTERMASH, :FOGGYEYE, :OVERCAST, :CHANDELIER]
+    UNHINDERED_PIF = [:ILLUMINATE, :FLAREBOOST]   # only in their ER version
+
     @surprising = false
     @starts     = 0   # times fog was set (for the log and the test kit)
 
@@ -78,6 +88,11 @@ module KIFER
     def self.this_turn?(battle)
       return true if active?(battle)
       return battle.kifer_fog_ended == battle.turnCount
+    end
+
+    def self.unhindered?(battler)
+      return true if KIFER::BatchH.has?(battler, UNHINDERED)
+      return KIFER.er_versions? && KIFER::BatchH.has?(battler, UNHINDERED_PIF)
     end
 
     def self.duration(user)
@@ -102,7 +117,7 @@ module KIFER
     # End of turn: raised stats of non-Ghost/Psychic Pokemon drop by 1
     def self.drain_boosts(battle, priority)
       priority.each do |b|
-        next if b.fainted? || spectral?(b)
+        next if b.fainted? || spectral?(b) || unhindered?(b)
         raised = b.stages.keys.select { |s| b.stages[s] > 0 }
         next if raised.empty?
         raised.each { |s| b.stages[s] -= 1 }
@@ -314,6 +329,16 @@ class PokeBattle_Move_10D
   end
 end
 
+# Synthesis, Moonlight, Morning Sun: still 1/2 for the unhindered
+class PokeBattle_Move_0D8
+  alias kifer_p_pbOnStartUse pbOnStartUse unless method_defined?(:kifer_p_pbOnStartUse)
+  def pbOnStartUse(user, targets)
+    kifer_p_pbOnStartUse(user, targets)
+    return unless KIFER::Fog.active?(@battle) && KIFER::Fog.unhindered?(user)
+    @healAmount = [@healAmount, (user.totalhp / 2.0).round].max
+  end
+end
+
 # Harvest doesn't work in fog
 module KIFER
   module Fog
@@ -323,7 +348,7 @@ end
 if KIFER::Fog::HARVEST
   BattleHandlers::EORGainItemAbility.add(:HARVEST,
     proc { |ability, battler, battle|
-      next if KIFER::Fog.active?(battle)
+      next if KIFER::Fog.active?(battle) && !KIFER::Fog.unhindered?(battler)
       KIFER::Fog::HARVEST.call(ability, battler, battle)
     }
   )

@@ -41,7 +41,6 @@
 #   Thunder Wave, Will-O-Wisp, Leech Seed – never miss when the user is
 #                    Electric / Fire / Grass type
 #   Gastro Acid    – also poisons the target
-#   Sweet Kiss     – confuses and infatuates; fails only if it can do neither
 #   Bestow         – gives the user's held item and passes on its status (as
 #                    Psycho Shift); fails only if it can do neither
 #===============================================================================
@@ -432,24 +431,6 @@ class PokeBattle_Move_007
     ensure
       target.instance_variable_set(:@kifer_mx_no_elec, false)
     end
-  end
-end
-
-# Sweet Kiss: confusion and infatuation
-class PokeBattle_Move_013
-  alias kifer_mx_013_pbFailsAgainstTarget? pbFailsAgainstTarget? unless method_defined?(:kifer_mx_013_pbFailsAgainstTarget?)
-  alias kifer_mx_013_pbEffectAgainstTarget pbEffectAgainstTarget unless method_defined?(:kifer_mx_013_pbEffectAgainstTarget)
-  def pbFailsAgainstTarget?(user, target)
-    if KIFER::MoveFxField.er?(self, [:SWEETKISS])
-      return false if target.pbCanConfuse?(user, false, self) || target.pbCanAttract?(user, false)
-    end
-    return kifer_mx_013_pbFailsAgainstTarget?(user, target)
-  end
-
-  def pbEffectAgainstTarget(user, target)
-    return kifer_mx_013_pbEffectAgainstTarget(user, target) if !KIFER::MoveFxField.er?(self, [:SWEETKISS])
-    target.pbConfuse if target.pbCanConfuse?(user, false, self)
-    target.pbAttract(user) if target.pbCanAttract?(user, false)
   end
 end
 

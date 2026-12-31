@@ -76,3 +76,73 @@ if defined?(::KIFER) && KIFER.respond_to?(:register_kit)
     end
   end
 end
+
+#-------------------------------------------------------------------------------
+# Elite Redux 2.65-final abilities that only Megas have and KIF-ER 0.6.54 lacks.
+# If KIF-ER gets one, its version is used. As in Elite Redux's code:
+#   Resilience      hit from 1/2 HP or more to below it: heals 1/4, once per battle
+#   Versatile       Protean on every move
+#   Vengeful Spirit Haunted Spirit + Vengeance
+#   Sharpshooter    Sniper + Mega Launcher
+#-------------------------------------------------------------------------------
+if defined?(::KIFER::BatchK) && KIFER.respond_to?(:counts_as)
+  module Megas
+    ER_ABILITY_ID_BASE = 8510 unless defined?(ER_ABILITY_ID_BASE)   # 007 has 8500-8505, KIF-ER 9000+
+    ER_ABILITIES = {
+      :RESILIENCE     => ["Resilience",      "Heals 1/4 of its max HP when a hit takes it below half. Once per battle."],
+      :VERSATILE      => ["Versatile",       "Changes its type to the move's type before every move."],
+      :VENGEFULSPIRIT => ["Vengeful Spirit", "Haunted Spirit + Vengeance."],
+      :SHARPSHOOTER   => ["Sharpshooter",    "Sniper + Mega Launcher."]
+    } unless defined?(ER_ABILITIES)
+
+    def self.register_er_abilities
+      ER_ABILITIES.each_with_index do |(id, (name, desc)), i|
+        a = GameData::Ability::DATA[id]
+        next if a && !a.instance_variable_get(:@megas_own)
+        n = ER_ABILITY_ID_BASE + i
+        GameData::Ability.register({ :id => id, :id_number => n, :name => name, :description => desc })
+        GameData::Ability::DATA[id].instance_variable_set(:@megas_own, true)
+        MessageTypes.set(MessageTypes::Abilities, n, name)
+        MessageTypes.set(MessageTypes::AbilityDescs, n, desc)
+        code_er_ability(id)
+      end
+    end
+
+    def self.code_er_ability(id)
+      user = BattleHandlers::DamageCalcUserAbility
+      case id
+      when :RESILIENCE
+        BattleHandlers::TargetAbilityAfterMoveUse.add(id, proc { |ability, target, _user, move, _switched, battle|
+          half = target.totalhp / 2
+          next if !move.damagingMove? || target.fainted? || target.hp >= half || target.damageState.initialHP < half
+          next if !target.canHeal? || KIFER::BatchK.once?(battle, :megas_resilience, target)
+          KIFER::BatchK.heal(target, target.totalhp / 4, ability)
+        })
+      when :VERSATILE
+        KIFER.counts_as(:PROTEAN, id)
+      when :VENGEFULSPIRIT
+        KIFER.counts_as(:HAUNTEDSPIRIT, id)
+        KIFER.counts_as(:VENGEANCE, id)
+        KIFER::BatchK.both(user, id, :VENGEANCE)
+        KIFER::BatchK.both(BattleHandlers::TargetAbilityOnHit, id, :HAUNTEDSPIRIT)
+      when :SHARPSHOOTER
+        KIFER.counts_as(:SNIPER, id)
+        KIFER.counts_as(:MEGALAUNCHER, id)
+        KIFER::BatchK.both(user, id, :SNIPER, :MEGALAUNCHER)
+      end
+    end
+  end
+
+  KIF::DataLoad.after_load_all("Megas: Elite Redux abilities") { Megas.register_er_abilities }
+  Megas.register_er_abilities if GameData::Ability::DATA.key?(:OVERGROW)   # data already loaded (reload, tests)
+
+  # The randomizer doesn't hand them out, so a seed rolls the same as before
+  if defined?(::KIF::Rand) && KIF::Rand.respond_to?(:ability_pool)
+    class << KIF::Rand
+      alias megas_ability_pool ability_pool unless method_defined?(:megas_ability_pool)
+      def ability_pool(*args)
+        return megas_ability_pool(*args) - Megas::ER_ABILITIES.keys
+      end
+    end
+  end
+end

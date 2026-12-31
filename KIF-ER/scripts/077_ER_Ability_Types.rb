@@ -17,7 +17,7 @@ module KIFER
     TYPES = { :AQUATIC => :WATER, :WATERBORNE => :WATER, :GROUNDED => :GROUND,
               :HALFDRAKE => :DRAGON, :DRAGONFLY => :DRAGON, :METALLIC => :STEEL,
               :METALLICJAWS => :STEEL, :PHANTOM => :GHOST, :WITCHBROOM => :PSYCHIC,
-              :OMINOUSSHROUD => :GHOST }
+              :OMINOUSSHROUD => :GHOST, :DAVINCI => :FLYING }
     ER_VERSION_TYPES = { :TURBOBLAZE => :FIRE, :TERAVOLT => :ELECTRIC }
 
     module_function

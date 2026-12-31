@@ -656,7 +656,8 @@ module KIFER
         s *= 0.25 if bleeding?(user) && setup_move?(move)
         s *= 0.25 if bleeding?(target) && lower_move?(move) && user.opposes?(target)
         # fog takes 1 off each raised stat at the end of every turn
-        s *= 0.5 if setup_move?(move) && fog?(user.battle) && !KIFER::Fog.spectral?(user)
+        s *= 0.5 if setup_move?(move) && fog?(user.battle) && !KIFER::Fog.spectral?(user) &&
+                    !KIFER::Fog.unhindered?(user)
       else
         dmg = nil
         add = added_status_value(ai, move, user, target)

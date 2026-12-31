@@ -498,6 +498,7 @@ class PokeBattle_Battler
       KIFER::BatchI.follow_ups(self, choice)
     ensure
       @battle.instance_variable_set(:@kifer_i_depth, depth)
+      @battle.moldBreaker = false if depth == 0   # the game leaves it on after a move that failed
       # Backstreet Boy's mark is for this use only
       choice[2].instance_variable_set(:@kifer_i_bsb, false) if choice[2].is_a?(PokeBattle_Move)
     end

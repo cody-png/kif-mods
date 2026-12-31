@@ -1,5 +1,21 @@
 KIF: Elite Redux changelog
 
+0.6.54
+- Updated to Elite Redux 2.65-final: abilities and innates (31 Pokemon), types (27), stats (Lopunny, Beautifly, Dustox), learnsets (545) and the numbers of 60 moves.
+- New: 42 Elite Redux moves PIF doesn't have, for example Glaive Rush, Chloroblast, Ice Wall, Fetch and Toxic Terrain.
+- New: 38 abilities. Cofagrigus has Guardian Coat, Noctowl has Feathercoat and Banette has Fearless. Projectail, Snuggie, Cursed Doll and Snail Shell are for Megas 0.6.7. The others belong to Megas and Redux forms KIF doesn't have.
+- Changed: abilities that work in fog now ignore what fog does to their holder: no lost stat raises, no weaker healing.
+- Changed: Illuminate no longer removes the Ghost type. Keen Eye's moves ignore raised Defense and Sp. Def. Healer works half the time, for its holder and its ally apart. Majestic Moth raises Defense or Sp. Def. Two Step's dance has 40 power. Grass types are immune to Parasitic Spores, Ghost types no longer are. Wrestle Showman also works on Sky Attack.
+- Changed: new effects for Crush Claw, Sky Attack, Beak Blast, Power Whip, Hydro Pump, Excalibur, Ghoulish Gore, Diamond Blade, Make It Rain and Sweet Kiss.
+- Fixed: after Double Shock, a Pokemon that became Electric again had no Electric type.
+- Fixed: Magic Powder makes the target Psychic, not Water, and counts as a powder move.
+- Fixed: an ability's extra move no longer sets off the holder's charging or locked move, such as Fly or Outrage, and no longer makes Protect safe to repeat.
+- Fixed: Exploit Weakness picks the right defense when a critical hit ignores the raised one.
+- Fixed: when an update takes away one of a fusion's picked innates, only that one is drawn again. The other picks stay.
+- Fixed: Dancer copies the dance even if its holder is locked into a move such as Fly or Outrage.
+- Fixed: Berserk and similar abilities work when Aftershock follows the hit that took their holder below half HP.
+- Fixed: after a Mold Breaker Pokemon's move failed, abilities stayed ignored until the next move.
+
 0.6.53
 - Fixed: Color Change could pick a combined type such as Water/Ground/Flying, which was weak to the move. It picks single types only.
 - Fixed: the ability pop-up could show another ability's name, for example Impenetrable when Sturdy worked. Sturdy, form changes and Magic Bounce show the right one.
