@@ -1,5 +1,20 @@
 KIF: Elite Redux changelog
 
+0.6.55
+- New: the last 88 moves that still worked as in PIF now have their Elite Redux version: power, type, accuracy, PP and effects. None of PIF's moves that Elite Redux also has is left on its old version.
+- Former one-hit KO and set-damage moves are normal attacks: Fissure, Guillotine, Horn Drill, Sheer Cold, Dragon Rage, Sonic Boom and Psywave.
+- Return, Frustration, Flail, Reversal, Trump Card, Crush Grip and Wring Out have a fixed power.
+- Status moves that are attacks now: Splash, Flash, Captivate, Nightmare, Poison Gas, Whirlwind and Nature Power.
+- Cut, Slash, Razor Leaf, Frost Breath and Aerial Ace always land a critical hit. Flail, Reversal and Trump Card do below half HP.
+- Bubble Beam, Mud-Slap and Peck hit 2 to 5 times. Cross Chop hits twice.
+- Poison Tail, Roar of Time and Whirlwind move last and force the target out.
+- Fire, Water and Grass Pledge work alone: sun, rain or Grassy Terrain sets their field effect.
+- Muddy Water (Ground and Water) and Flying Press (Fighting and Flying) use the better of their two types against each target.
+- Scary Face and Worry Seed also cause fear. Spiky Shield makes attackers bleed instead of hurting them.
+- Punishment gets stronger with the user's raised stats, as its Elite Redux text says.
+- Temporal Rupture works on Elite Redux's Roar of Time: 100 power, normal priority, no forced switch, and the target's ability becomes Slow Start.
+- Fixed: Weak Spot and Exploit Weakness pick the right defense for every move that ignores raised stats.
+
 0.6.54
 - Updated to Elite Redux 2.65-final: abilities and innates (31 Pokemon), types (27), stats (Lopunny, Beautifly, Dustox), learnsets (545) and the numbers of 60 moves.
 - New: 42 Elite Redux moves PIF doesn't have, for example Glaive Rush, Chloroblast, Ice Wall, Fetch and Toxic Terrain.

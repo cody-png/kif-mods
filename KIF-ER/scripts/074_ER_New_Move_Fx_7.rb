@@ -66,6 +66,8 @@ module KIFER
         user.pbLowerStatStage(:DEFENSE, 2, target) if user.pbCanLowerStatStage?(:DEFENSE, target)
       when :silk   # Silk Trap (075)
         user.pbLowerStatStage(:SPEED, 1, target) if user.pbCanLowerStatStage?(:SPEED, target)
+      when :bleed   # Spiky Shield (089)
+        user.pbBleed(target) if KIFER.feature_on?(:bleeding) && user.pbCanBleed?(target, false)
       end
     end
   end

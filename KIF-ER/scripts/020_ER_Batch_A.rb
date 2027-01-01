@@ -97,10 +97,16 @@ module KIFER
       end
     end
 
+    # Sacred Sword's code, Horn Drill, Punishment (089) and 068's rules
+    def self.ignores_raises?(move)
+      return ["0A9", "KERG03", "KERG22"].include?(move.function) ||
+             !!(KIFER::MoveRules.get(move, :ignore_stats) || KIFER::MoveRules.get(move, :ignore_boosts))
+    end
+
     # The foe's lower defense and its stage. Raises don't count when the hit
-    # ignores them (critical hits, Chip Away's code, Unaware, Keen Eye)
+    # ignores them (critical hits, such a move, Unaware, Keen Eye)
     def self.lower_defense(user, target, move)
-      blind = target.damageState.critical || (move && move.function == "0A9") ||
+      blind = target.damageState.critical || (move && ignores_raises?(move)) ||
               user.hasActiveAbility?(:UNAWARE) || (KIFER::ERVersions.on? && user.hasActiveAbility?(:KEENEYE))
       max = blind ? 0 : 6
       low = KIFER::BatchD.staged(target, :SPECIAL_DEFENSE, max) < KIFER::BatchD.staged(target, :DEFENSE, max)

@@ -555,11 +555,32 @@ end
 
 #-------------------------------------------------------------------------------
 # Temporal Rupture – Roar of Time: 100 power, no recharge, target gets Slow Start
+# (ER's own Roar of Time, 089, also gets +0 priority and forces no switch)
 #-------------------------------------------------------------------------------
-class PokeBattle_Move_0C2
+module KIFER::TemporalRupture
   def kifer_sp1_rupture?(user)
     return @id == :ROAROFTIME && user.hasActiveAbility?(:TEMPORALRUPTURE)
   end
+
+  def kifer_sp1_slow_start(user, target)
+    return if target.fainted? || target.damageState.unaffected || target.damageState.substitute
+    return if target.unstoppableAbility? || [:TRUANT, :SLOWSTART].include?(target.ability_id)
+    return if !GameData::Ability.exists?(:SLOWSTART)
+    @battle.pbShowAbilitySplash(user, false, true, KIFER.ability_name(:TEMPORALRUPTURE))
+    @battle.pbHideAbilitySplash(user)
+    old = target.ability
+    target.ability = :SLOWSTART
+    @battle.pbDisplay(_INTL("{1} acquired {2}!", target.pbThis, target.abilityName))
+    target.pbOnAbilityChanged(old)
+    # Slow Start's own entry effect (5 turns), without the target's innates
+    if target.abilityActive?
+      KIFER.suppress(:all) { BattleHandlers.triggerAbilityOnSwitchIn(:SLOWSTART, target, @battle) }
+    end
+  end
+end
+
+class PokeBattle_Move_0C2
+  include KIFER::TemporalRupture
 
   alias kifer_sp1_pbBaseDamage pbBaseDamage unless method_defined?(:kifer_sp1_pbBaseDamage)
   def pbBaseDamage(baseDmg, user, target)
@@ -576,20 +597,7 @@ class PokeBattle_Move_0C2
   alias kifer_sp1_pbEffectAgainstTarget pbEffectAgainstTarget unless method_defined?(:kifer_sp1_pbEffectAgainstTarget)
   def pbEffectAgainstTarget(user, target)
     kifer_sp1_pbEffectAgainstTarget(user, target)
-    return if !kifer_sp1_rupture?(user)
-    return if target.fainted? || target.damageState.unaffected || target.damageState.substitute
-    return if target.unstoppableAbility? || [:TRUANT, :SLOWSTART].include?(target.ability_id)
-    return if !GameData::Ability.exists?(:SLOWSTART)
-    @battle.pbShowAbilitySplash(user, false, true, KIFER.ability_name(:TEMPORALRUPTURE))
-    @battle.pbHideAbilitySplash(user)
-    old = target.ability
-    target.ability = :SLOWSTART
-    @battle.pbDisplay(_INTL("{1} acquired {2}!", target.pbThis, target.abilityName))
-    target.pbOnAbilityChanged(old)
-    # Slow Start's own entry effect (5 turns), without the target's innates
-    if target.abilityActive?
-      KIFER.suppress(:all) { BattleHandlers.triggerAbilityOnSwitchIn(:SLOWSTART, target, @battle) }
-    end
+    kifer_sp1_slow_start(user, target) if kifer_sp1_rupture?(user)
   end
 end
 

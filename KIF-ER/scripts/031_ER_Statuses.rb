@@ -794,13 +794,13 @@ BattleHandlers::UserAbilityOnHit.add(:MINERALIZE,
 )
 
 #-------------------------------------------------------------------------------
-# Frost Breath: ER's 30% frostbite (each hit; Sheer Force removes it)
+# PIF's Frost Breath (Moves Off): ER's 30% frostbite (each hit; Sheer Force removes it)
 #-------------------------------------------------------------------------------
 class PokeBattle_Battler
   alias kifer_st_pbEffectsOnMakingHit pbEffectsOnMakingHit unless method_defined?(:kifer_st_pbEffectsOnMakingHit)
   def pbEffectsOnMakingHit(move, user, target)
     kifer_st_pbEffectsOnMakingHit(move, user, target)
-    return unless move.id == :FROSTBREATH && KIFER.feature_on?(:frostbite)
+    return unless move.id == :FROSTBREATH && move.function != "KERG02" && KIFER.feature_on?(:frostbite)   # KERG02 has its own
     return if target.fainted? || target.damageState.substitute || target.damageState.calcDamage <= 0
     return if user.hasActiveAbility?(:SHEERFORCE)
     chance = move.pbAdditionalEffectChance(user, target, 30)

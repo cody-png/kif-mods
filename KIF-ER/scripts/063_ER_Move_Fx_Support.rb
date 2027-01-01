@@ -61,7 +61,7 @@ module KIFER
     end
 
     def stock_usable?(b, move)
-      return move.is_a?(PokeBattle_Move_KERC07) && b.effects[PBEffects::Stockpile] > 0
+      return ["KERC07", "KERG26"].include?(move.function) && b.effects[PBEffects::Stockpile] > 0
     end
 
     #---------------------------------------------------------------------------
